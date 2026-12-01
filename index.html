@@ -135,6 +135,38 @@
   .fin i{font-style:normal;font-size:9px;letter-spacing:.12em;color:#ff9ed0;font-weight:800}
   .credit{margin-top:12px;font-size:10px;letter-spacing:.04em;color:#c9a2d8;opacity:.6}
 
+  /* ---------------- stage 1/2 additions ---------------- */
+  .fanrow{display:none;gap:4px;align-items:center;margin-top:4px;flex-wrap:wrap}
+  .fan{display:inline-flex;align-items:center;gap:4px;padding:2px 7px 3px;border-radius:9px;
+    font-size:8.5px;font-weight:900;letter-spacing:.08em;color:#a9e9ff;
+    background:rgba(16,4,24,.55);border:1px solid rgba(120,220,255,.28);
+    transition:background .3s,color .3s,box-shadow .3s}
+  .fan.done{color:#2a1200;background:linear-gradient(180deg,#ffe6ae,#ffb545);
+    border-color:rgba(255,200,110,.9);box-shadow:0 0 14px rgba(255,180,80,.45)}
+  .prog{margin-top:11px;font-size:10.5px;font-weight:800;letter-spacing:.02em;color:#ffc6e0;opacity:.85}
+  .card.wide{width:min(92vw,424px);padding:20px 16px 18px}
+  .selblk{margin-top:11px;padding:10px;border-radius:14px;background:rgba(255,255,255,.045);
+    border:1px solid rgba(255,255,255,.07);text-align:left;transition:opacity .3s}
+  .selblk.lock{opacity:.55}
+  .selh{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:8px}
+  .selh b{font-size:10.5px;letter-spacing:.16em;color:#ff9ed0;white-space:nowrap}
+  .selh span{font-size:9.5px;color:#c9a2d8;text-align:right;line-height:1.3}
+  .lvs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .lvbtn{position:relative;padding:7px 2px 6px;border-radius:10px;border:1px solid rgba(120,220,255,.22);
+    background:rgba(20,6,30,.6);color:#e9d6f0;font-family:inherit;font-weight:900;font-size:11.5px;
+    cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15;overflow:hidden}
+  .lvbtn b{font-size:11.5px;font-weight:900;letter-spacing:-.02em}
+  .lvbtn i{font-style:normal;font-size:7.5px;font-weight:700;opacity:.72;max-width:100%;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lvbtn .lvst{font-size:7.5px;color:#ffd257;height:10px;letter-spacing:-.06em}
+  .lvbtn .lk{position:absolute;top:2px;right:3px;font-size:8px;opacity:.9}
+  .lvbtn.on{border-color:#ffb3da;background:linear-gradient(180deg,rgba(255,120,190,.35),rgba(120,20,80,.4));
+    box-shadow:0 0 12px rgba(255,80,160,.35)}
+  .lvbtn:active{transform:scale(.95)}
+  .lvbtn.lock{opacity:.42;border-style:dashed;cursor:not-allowed}
+  .unlock{display:none;margin:2px 0 10px;padding:9px 10px;border-radius:12px;font-size:11.5px;font-weight:900;
+    color:#2a1500;background:linear-gradient(180deg,#ffe6ae,#ffb545);box-shadow:0 0 22px rgba(255,180,80,.4)}
+  .unlock.show{display:block}
   @media (max-height:540px){
     h1{font-size:31px}
     .card{padding:15px 16px 14px;border-radius:18px}
@@ -150,6 +182,11 @@
     .ttl{font-size:23px}
     .stars{gap:6px;margin:3px 0 0}
     .fin{margin-top:9px}
+    .card.wide{padding:13px 12px 12px}
+    .selblk{padding:8px;margin-top:8px}
+    .lvbtn{padding:5px 1px}
+    .lvbtn i{display:none}
+    .selh span{font-size:8.5px}
   }
 </style>
 </head>
@@ -159,10 +196,12 @@
 
   <div id="hud">
     <div class="topbar">
-      <div class="chip"><em id="stageNum">STAGE 1</em><span id="stageName">사운드 체크</span></div>
+      <div class="chip"><em id="stageNum">STAGE 1</em><span id="stageName">사운드 체크</span>
+        <div class="fanrow" id="fanRow"></div></div>
       <div style="display:flex;gap:7px;align-items:flex-start">
         <div class="score"><b id="scoreVal">0</b><i>PT</i></div>
         <div class="hdbtns">
+          <button class="ibtn" id="btnSelect" aria-label="무대 선택">▦</button>
           <button class="ibtn" id="btnSound" aria-label="소리 켜기/끄기">♪</button>
           <button class="ibtn" id="btnRetry" aria-label="다시 하기">↺</button>
         </div>
@@ -186,6 +225,8 @@
         <div><b>3</b> 놓아서 팬 존에 꽂아라</div>
       </div>
       <button class="btn" id="btnStart">무대 오르기</button>
+      <button class="btn ghost" id="btnSel">무대 선택 · 진행 상황</button>
+      <div class="prog" id="titleProg">클리어 0 / 10 · ★ 0 / 30</div>
       <div class="credit">다롱 님의 그림으로 만든 게임</div>
     </div>
   </div>
@@ -193,6 +234,7 @@
   <div class="ov" id="ovClear">
     <div class="card">
       <div class="kicker" id="clearKicker">STAGE 1 CLEAR</div>
+      <div class="unlock" id="unlockNote">🎉 STAGE 2 해금! 관객 두 명의 무대가 열렸어</div>
       <div class="stars">
         <svg class="st" id="st0" viewBox="0 0 24 24"><path d="M12 2.4l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.4 6.1 20.6l1.2-6.6L2.4 9.4l6.7-.9z" fill="#ffd257"/></svg>
         <svg class="st" id="st1" viewBox="0 0 24 24"><path d="M12 2.4l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.4 6.1 20.6l1.2-6.6L2.4 9.4l6.7-.9z" fill="#ffd257"/></svg>
@@ -201,6 +243,7 @@
       <p class="sub" id="clearMsg">관객이 피크를 받았다!</p>
       <div class="pt"><span id="clearPt">0</span><small>PT</small></div>
       <button class="btn" id="btnNext">다음 무대</button>
+      <button class="btn ghost" id="btnSel2">무대 선택</button>
     </div>
   </div>
 
@@ -217,12 +260,30 @@
     <div class="card">
       <div class="kicker">SHOW COMPLETE</div>
       <p class="ttl">앵콜 성공! 🎸</p>
-      <p class="sub">세 개의 무대를 모두 클리어했어.</p>
+      <p class="sub" id="finMsg">두 스테이지, 열 개의 무대를 모두 클리어했어!</p>
       <div class="fin">
         <div><b id="finScore">0</b><i>SCORE</i></div>
         <div><b id="finStars">0</b><i>STARS</i></div>
       </div>
       <button class="btn" id="btnAgain">처음부터</button>
+      <button class="btn ghost" id="btnSel3">무대 선택</button>
+    </div>
+  </div>
+
+  <div class="ov" id="ovSelect">
+    <div class="card wide">
+      <div class="kicker">SELECT STAGE</div>
+      <p class="ttl" style="font-size:25px">무대 선택</p>
+      <div class="prog" id="selProg">클리어 0 / 10 · ★ 0 / 30</div>
+      <div class="selblk" id="selblk1">
+        <div class="selh"><b>STAGE 1</b><span>관객 1명 · 5단계</span></div>
+        <div class="lvs" id="lvs1"></div>
+      </div>
+      <div class="selblk" id="selblk2">
+        <div class="selh"><b>STAGE 2</b><span id="lockMsg">STAGE 1의 5단계를 모두 클리어하면 해금</span></div>
+        <div class="lvs" id="lvs2"></div>
+      </div>
+      <button class="btn ghost" id="btnSelClose">닫기</button>
     </div>
   </div>
 </div>
@@ -287,6 +348,23 @@ var MODEL = (function () {
     return { x: x, y: y, w: w, h: h, kind: kind, solid: false, rest: 0 };
   }
 
+  /* ---------------------------------------------------------------
+     stage table — 2 stages x 5 levels = 10 levels
+     stage 1 : one fan      stage 2 : two fans
+     --------------------------------------------------------------- */
+  var STAGE_TABLE = [
+    { name: '사운드 체크',     sub: '스테이지 모니터 위 팬 존에 피크를!',  picks: 3, wind: 0,     layout: 'check'  },
+    { name: '앰프 스택',       sub: '앰프와 마이크 스탠드를 넘어라!',      picks: 3, wind: 0,     layout: 'amps'   },
+    { name: '앵콜 무대',       sub: '이중 무대 위 VIP 피크 박스!',         picks: 4, wind: 0.070, layout: 'encore' },
+    { name: '스모크 브레이크', sub: '연기 기둥을 넘어 팬 존에 꽂아라!',    picks: 4, wind: 0.035, layout: 'smoke'  },
+    { name: '라스트 콜',       sub: '하이 트러스의 마지막 팬 존!',         picks: 4, wind: 0.055, layout: 'finale' },
+    { name: '더블 팬존',       sub: '관객 두 명 모두에게 피크를!',         picks: 4, wind: 0,     layout: 'duo1'   },
+    { name: '앰프 너머',       sub: '앰프를 넘어 두 팬 존에!',             picks: 4, wind: 0,     layout: 'duo2'   },
+    { name: '마이크 포레스트', sub: '기둥 사이 두 팬 존을 모두 맞혀라!',   picks: 4, wind: 0,     layout: 'duo3'   },
+    { name: '스모크 & 스포트', sub: '연기와 조명 사이 두 관객에게!',       picks: 5, wind: 0.040, layout: 'duo4'   },
+    { name: '라스트 앵콜',     sub: '마지막 무대, 두 관객 모두에게!',      picks: 5, wind: 0.062, layout: 'duo5'   }
+  ];
+
   function buildStage(index, env) {
     var W = env.W, H = env.H, S = env.S, gy = env.floorY;
     /* portrait: a tall, narrow screen needs a smaller figure, so that the
@@ -304,26 +382,42 @@ var MODEL = (function () {
     var ay = charBaseY - charH + HAND_NY * charH - charH * 0.012;
     var MH2 = POR ? 0.29 : 0.265;
 
+    var idx = Math.max(0, Math.min(STAGE_TABLE.length - 1, index | 0));
+    var cfg = STAGE_TABLE[idx];
     var st = {
-      index: index,
-      name: '', sub: '',
+      index: idx,
+      stage: idx < 5 ? 1 : 2,
+      level: (idx % 5) + 1,
+      name: cfg.name, sub: cfg.sub,
       charCx: charCx, charBaseY: charBaseY, charW: charW, charH: charH,
       anchor: { x: ax, y: ay },
       obstacles: [],
-      goal: null,
-      picksLeft: 3,
-      windAmp: 0,
+      goals: [],
+      picksLeft: cfg.picks,
+      windAmp: cfg.wind,
       stars: 3
     };
 
-    if (index === 0) {
-      st.name = '사운드 체크';
-      st.sub = '스테이지 모니터 위 팬 존에 피크를!';
-      st.picksLeft = 3;
+    /* one fan zone = one hoop sitting on top of a support; a level can have
+       several, and every one of them has to receive a pick */
+    var gwF = Math.min(S * 0.105, W * (POR ? 0.16 : 0.17));
+    var ghF = S * 0.10;
+    var mhF = S * 0.105;
 
+    function goal(cx, baseTop, gw, gh, label, kind) {
+      var gl = {
+        x: cx - gw / 2, y: baseTop - gh, w: gw, h: gh,
+        kind: kind || 'fan', label: label || 'FAN ZONE', done: false
+      };
+      st.goals.push(gl);
+      return gl;
+    }
+
+    if (cfg.layout === 'check') {
+      st.picksLeft = 3;
       var GX = W * (POR ? 0.845 : 0.735);
-      var mw = Math.min(S * 0.21, W * (POR ? 0.26 : 0.24)), mh = S * 0.105;
-      var gw = Math.min(S * (POR ? 0.105 : 0.155), W * (POR ? 0.16 : 0.17)), gh = S * 0.10;
+      var mw = Math.min(S * 0.21, W * (POR ? 0.26 : 0.24)), mh = mhF;
+      var gw = gwF, gh = ghF;
 
       var mBase = gy;
       if (POR) {
@@ -332,22 +426,19 @@ var MODEL = (function () {
         st.obstacles.push(solid(GX - rw1 / 2, gy - rh1, rw1, rh1, 'riser', 0.5));
         mBase = gy - rh1;
       }
-      st.goal = { x: GX - gw / 2, y: mBase - mh - gh, w: gw, h: gh, kind: 'fan', label: 'FAN ZONE' };
+      goal(GX, mBase - mh, gw, gh, 'FAN ZONE');
       st.obstacles.push(solid(GX - mw / 2, mBase - mh, mw, mh, 'monitor', 0.45));
       /* decor */
       st.obstacles.push(decor(GX - mw * 0.75, gy - S * 0.045, S * 0.026, S * 0.045, 'bottle'));
       st.obstacles.push(decor(ax + S * 0.02, gy - S * 0.012, S * 0.06, S * 0.012, 'cable'));
       st.obstacles.push(decor(W * 0.47, gy - S * 0.014, S * 0.05, S * 0.014, 'pedal'));
 
-    } else if (index === 1) {
-      st.name = '앰프 스택';
-      st.sub = '앰프와 마이크 스탠드를 넘어라!';
+    } else if (cfg.layout === 'amps') {
       st.picksLeft = 3;
-
       var GX2 = W * (POR ? 0.87 : 0.865);
       var rw = Math.min(S * 0.21, W * (POR ? 0.24 : 0.19)), rh = S * (POR ? 0.22 : 0.145);
-      var gw2 = Math.min(S * (POR ? 0.105 : 0.155), W * (POR ? 0.16 : 0.17)), gh2 = S * 0.10;
-      st.goal = { x: GX2 - gw2 / 2, y: gy - rh - gh2, w: gw2, h: gh2, kind: 'fan', label: 'FAN ZONE' };
+      var gw2 = gwF, gh2 = ghF;
+      goal(GX2, gy - rh, gw2, gh2, 'FAN ZONE');
       st.obstacles.push(solid(GX2 - rw / 2, gy - rh, rw, rh, 'riser', 0.5));
 
       var span = GX2 - ax;
@@ -362,12 +453,8 @@ var MODEL = (function () {
       st.obstacles.push(decor(mx - S * 0.03, gy - S * MH2, S * 0.06, S * 0.03, 'michead'));
       st.obstacles.push(decor(ax + span * 0.13, gy - S * 0.02, S * 0.055, S * 0.02, 'cable'));
 
-    } else {
-      st.name = '앵콜 무대';
-      st.sub = '이중 무대 위 VIP 피크 박스!';
+    } else if (cfg.layout === 'encore') {
       st.picksLeft = 4;
-      st.windAmp = 0.070;
-
       var GX3 = W * (POR ? 0.83 : 0.795);
       var span3 = GX3 - ax;
       var lowTop = gy - S * (POR ? 0.19 : 0.185), upTop = gy - S * (POR ? 0.4 : 0.365);
@@ -382,11 +469,155 @@ var MODEL = (function () {
 
       var bw = Math.min(S * 0.235, W * 0.22), bh = S * 0.125, wallT = S * 0.018;
       var bx = GX3 - bw / 2, by = upTop - bh;
-      st.goal = { x: bx + wallT, y: by, w: bw - wallT * 2, h: bh, kind: 'vip', label: 'VIP' };
+      st.goals.push({
+        x: bx + wallT, y: by, w: bw - wallT * 2, h: bh,
+        kind: 'vip', label: 'VIP', done: false
+      });
       st.obstacles.push(solid(bx, by + bh * 0.52, wallT, bh * 0.48, 'boxwall', 0.32));
       st.obstacles.push(solid(bx + bw - wallT, by, wallT, bh, 'boxwall', 0.32));
       st.obstacles.push(decor(bx + bw * 0.1, by + bh - S * 0.008, bw * 0.8, S * 0.008, 'velvet'));
       st.obstacles.push(decor(ax + W * 0.03, gy - S * 0.016, S * 0.05, S * 0.016, 'cable'));
+
+    } else if (cfg.layout === 'smoke') {
+      /* 1-4 : two smoke columns stand between the player and a raised fan zone */
+      st.picksLeft = 4;
+      var GX4 = W * (POR ? 0.855 : 0.845);
+      var gw4 = Math.min(S * 0.10, W * 0.15), gh4 = S * 0.095;
+      var rh4 = S * (POR ? 0.235 : 0.17);
+      var rw4 = Math.min(S * 0.20, W * 0.23);
+      goal(GX4, gy - rh4, gw4, gh4, 'FAN ZONE');
+      st.obstacles.push(solid(GX4 - rw4 / 2, gy - rh4, rw4, rh4, 'riser', 0.5));
+
+      var span4 = GX4 - ax;
+      var p1x = ax + span4 * 0.33, p2x = ax + span4 * 0.575;
+      var p1h = S * (POR ? 0.300 : 0.235), p2h = S * (POR ? 0.255 : 0.195);
+      var pw4 = S * 0.052;
+      st.obstacles.push(solid(p1x - pw4 / 2, gy - p1h, pw4, p1h, 'deck', 0.42));
+      st.obstacles.push(solid(p2x - pw4 / 2, gy - p2h, pw4, p2h, 'deck', 0.42));
+      st.obstacles.push(decor(GX4 - rw4 * 0.78, gy - S * 0.05, S * 0.026, S * 0.05, 'bottle'));
+      st.obstacles.push(decor(ax + W * 0.02, gy - S * 0.012, S * 0.06, S * 0.012, 'cable'));
+      st.obstacles.push(decor(W * 0.48, gy - S * 0.014, S * 0.05, S * 0.014, 'pedal'));
+
+    } else if (cfg.layout === 'finale') {
+      /* 1-5 : a fan zone up on the lighting truss, deck rail and mic below */
+      st.picksLeft = 4;
+      var GX5 = W * (POR ? 0.835 : 0.83);
+      var gw5 = Math.min(S * 0.095, W * 0.14), gh5 = S * 0.10;
+      var top5 = gy - S * (POR ? 0.44 : 0.40);
+      goal(GX5, top5, gw5, gh5, 'FAN ZONE');
+      var tw5 = S * 0.028;
+      st.obstacles.push(solid(GX5 + gw5 / 2, top5, tw5, gy - top5, 'deck', 0.4));
+
+      var rx5 = ax + (GX5 - ax) * 0.40, rw5 = Math.min(S * 0.26, W * 0.32);
+      var rtop5 = gy - S * (POR ? 0.205 : 0.165);
+      st.obstacles.push(solid(rx5, rtop5, rw5, S * 0.05, 'deck', 0.5));
+      st.obstacles.push(decor(rx5, rtop5 + S * 0.05, rw5, gy - rtop5 - S * 0.05, 'skirt'));
+
+      var mx5 = ax + (GX5 - ax) * 0.70;
+      st.obstacles.push(solid(mx5 - S * 0.007, gy - S * 0.265, S * 0.014, S * 0.265, 'mic', 0.42));
+      st.obstacles.push(decor(mx5 - S * 0.03, gy - S * 0.265, S * 0.06, S * 0.03, 'michead'));
+      st.obstacles.push(decor(ax + W * 0.03, gy - S * 0.016, S * 0.05, S * 0.016, 'cable'));
+
+    } else {
+      /* ---- stage 2 : two fans on every level ---- */
+      var mwD = Math.min(S * 0.16, W * 0.22);
+      var GXB = W * (POR ? 0.885 : 0.895);
+
+      if (cfg.layout === 'duo1') {
+        var yA1 = gy - mhF;
+        var cxA1 = W * (POR ? 0.565 : 0.585), cxB1 = W * (POR ? 0.875 : 0.885);
+        goal(cxA1, yA1, gwF, ghF, 'FAN 1');
+        st.obstacles.push(solid(cxA1 - mwD / 2, yA1, mwD, mhF, 'monitor', 0.45));
+        goal(cxB1, yA1, gwF, ghF, 'FAN 2');
+        st.obstacles.push(solid(cxB1 - mwD / 2, yA1, mwD, mhF, 'monitor', 0.45));
+        st.obstacles.push(decor(cxA1 - mwD * 0.78, gy - S * 0.045, S * 0.026, S * 0.045, 'bottle'));
+        st.obstacles.push(decor(ax + W * 0.02, gy - S * 0.012, S * 0.06, S * 0.012, 'cable'));
+        st.obstacles.push(decor(W * 0.46, gy - S * 0.014, S * 0.05, S * 0.014, 'pedal'));
+
+      } else if (cfg.layout === 'duo2') {
+        var spanD = GXB - ax;
+        var aDw = Math.min(S * 0.155, spanD * 0.26), aDh = S * (POR ? 0.235 : 0.20);
+        var aDx = ax + spanD * 0.40;
+        st.obstacles.push(solid(aDx - aDw / 2, gy - aDh, aDw, aDh, 'amp', 0.5));
+
+        var cxA2 = W * (POR ? 0.645 : 0.64), yA2 = gy - mhF;
+        goal(cxA2, yA2, gwF, ghF, 'FAN 1');
+        st.obstacles.push(solid(cxA2 - mwD / 2, yA2, mwD, mhF, 'monitor', 0.45));
+
+        var rhB2 = S * (POR ? 0.205 : 0.155);
+        goal(GXB, gy - rhB2, gwF, ghF, 'FAN 2');
+        st.obstacles.push(solid(GXB - Math.min(S * 0.19, W * 0.21) / 2, gy - rhB2,
+          Math.min(S * 0.19, W * 0.21), rhB2, 'riser', 0.5));
+        st.obstacles.push(decor(ax + spanD * 0.16, gy - S * 0.018, S * 0.055, S * 0.018, 'cable'));
+        st.obstacles.push(decor(GXB - W * 0.09, gy - S * 0.045, S * 0.026, S * 0.045, 'bottle'));
+
+      } else if (cfg.layout === 'duo3') {
+        var span3D = GXB - ax;
+        var p13 = ax + span3D * 0.28, p23 = ax + span3D * 0.47;
+        var h13 = S * (POR ? 0.255 : 0.205), h23 = S * (POR ? 0.165 : 0.135);
+        var pw3 = S * 0.050;
+        st.obstacles.push(solid(p13 - pw3 / 2, gy - h13, pw3, h13, 'deck', 0.42));
+        st.obstacles.push(solid(p23 - pw3 / 2, gy - h23, pw3, h23, 'deck', 0.42));
+        /* a mic stand in the gap */
+        var mx3 = ax + span3D * 0.60;
+        st.obstacles.push(solid(mx3 - S * 0.007, gy - S * 0.225, S * 0.014, S * 0.225, 'mic', 0.42));
+        st.obstacles.push(decor(mx3 - S * 0.03, gy - S * 0.225, S * 0.06, S * 0.03, 'michead'));
+
+        var rhA3 = S * (POR ? 0.115 : 0.095);
+        var cxA3 = W * (POR ? 0.675 : 0.69);
+        goal(cxA3, gy - rhA3, gwF, ghF, 'FAN 1');
+        st.obstacles.push(solid(cxA3 - Math.min(S * 0.155, W * 0.18) / 2, gy - rhA3,
+          Math.min(S * 0.155, W * 0.18), rhA3, 'riser', 0.5));
+
+        goal(GXB, gy - mhF, gwF, ghF, 'FAN 2');
+        st.obstacles.push(solid(GXB - mwD / 2, gy - mhF, mwD, mhF, 'monitor', 0.45));
+        st.obstacles.push(decor(ax + W * 0.02, gy - S * 0.012, S * 0.06, S * 0.012, 'cable'));
+        st.obstacles.push(decor(W * 0.44, gy - S * 0.014, S * 0.05, S * 0.014, 'pedal'));
+
+      } else if (cfg.layout === 'duo4') {
+        var span4D = GXB - ax;
+        var sdx = ax + span4D * 0.38, sdw = S * 0.055, sdh = S * (POR ? 0.265 : 0.215);
+        st.obstacles.push(solid(sdx - sdw / 2, gy - sdh, sdw, sdh, 'deck', 0.42));
+
+        var rhA4 = S * (POR ? 0.255 : 0.205);
+        var cxA4 = W * (POR ? 0.635 : 0.65);
+        goal(cxA4, gy - rhA4, gwF, ghF, 'FAN 1');
+        st.obstacles.push(solid(cxA4 - Math.min(S * 0.20, W * 0.22) / 2, gy - rhA4,
+          Math.min(S * 0.20, W * 0.22), rhA4, 'riser', 0.5));
+
+        var rhB4 = S * (POR ? 0.135 : 0.115);
+        goal(GXB, gy - rhB4, gwF, ghF, 'FAN 2');
+        st.obstacles.push(solid(GXB - Math.min(S * 0.175, W * 0.20) / 2, gy - rhB4,
+          Math.min(S * 0.175, W * 0.20), rhB4, 'riser', 0.5));
+
+        var mx4 = ax + span4D * 0.62;
+        st.obstacles.push(solid(mx4 - S * 0.007, gy - S * 0.175, S * 0.014, S * 0.175, 'mic', 0.42));
+        st.obstacles.push(decor(mx4 - S * 0.03, gy - S * 0.175, S * 0.06, S * 0.03, 'michead'));
+        st.obstacles.push(decor(ax + W * 0.02, gy - S * 0.012, S * 0.06, S * 0.012, 'cable'));
+
+      } else {
+        /* duo5 — the last level: a high hoop on a truss + a low one, wind */
+        var gwD = Math.min(S * 0.088, W * 0.135), ghD = S * 0.095;
+        var topA5 = gy - S * (POR ? 0.42 : 0.37);
+        var cxA5 = W * (POR ? 0.575 : 0.60);
+        goal(cxA5, topA5, gwD, ghD, 'FAN 1');
+        st.obstacles.push(solid(cxA5 + gwD / 2, topA5, S * 0.026, gy - topA5, 'deck', 0.4));
+
+        var rhB5 = S * (POR ? 0.205 : 0.15);
+        var cxB5 = W * (POR ? 0.885 : 0.895);
+        goal(cxB5, gy - rhB5, gwD, ghD, 'FAN 2');
+        st.obstacles.push(solid(cxB5 - Math.min(S * 0.185, W * 0.205) / 2, gy - rhB5,
+          Math.min(S * 0.185, W * 0.205), rhB5, 'riser', 0.5));
+
+        var span5D = cxB5 - ax;
+        var mx5d = ax + span5D * 0.44;
+        st.obstacles.push(solid(mx5d - S * 0.030, gy - S * (POR ? 0.235 : 0.19),
+          S * 0.060, S * (POR ? 0.235 : 0.19), 'deck', 0.42));
+        st.obstacles.push(solid(mx5d + S * 0.030, gy - S * (POR ? 0.155 : 0.13),
+          S * 0.014, S * (POR ? 0.155 : 0.13), 'mic', 0.42));
+        st.obstacles.push(decor(ax + W * 0.02, gy - S * 0.012, S * 0.06, S * 0.012, 'cable'));
+        st.obstacles.push(decor(W * 0.46, gy - S * 0.014, S * 0.05, S * 0.014, 'pedal'));
+      }
     }
     return st;
   }
@@ -402,12 +633,13 @@ var MODEL = (function () {
     };
   }
 
-  var tmpEv = { goal: false, dead: false, bounce: null };
+  var tmpEv = { goal: false, dead: false, bounce: null, goalIndex: -1 };
 
   /* advance one frame; returns shared event object */
   function stepPick(p, dt, env, st) {
     var e = tmpEv;
     e.goal = false; e.dead = false; e.bounce = null;
+    e.goalIndex = -1;
     if (!p.alive) { e.dead = true; return e; }
 
     var stepDt = Math.min(dt, 0.05);
@@ -471,12 +703,15 @@ var MODEL = (function () {
       if (p.x - p.r < 0) { p.x = p.r; if (p.vx < 0) { p.vx = -p.vx * 0.45; } }
       if (p.x + p.r > env.W) { p.x = env.W - p.r; if (p.vx > 0) { p.vx = -p.vx * 0.45; } }
 
-      /* goal */
-      var gl = st.goal;
-      if (gl && p.x > gl.x && p.x < gl.x + gl.w && p.y > gl.y && p.y < gl.y + gl.h) {
-        p.caught = true; p.alive = false;
-        e.goal = true;
-        return e;
+      /* goals — a level can hold several fan zones */
+      for (var gi = 0; gi < st.goals.length; gi++) {
+        var gl = st.goals[gi];
+        if (gl.done) continue;
+        if (p.x > gl.x && p.x < gl.x + gl.w && p.y > gl.y && p.y < gl.y + gl.h) {
+          p.caught = true; p.alive = false;
+          e.goal = true; e.goalIndex = gi;
+          return e;
+        }
       }
     }
 
@@ -498,10 +733,10 @@ var MODEL = (function () {
     while (t < (maxT || 7)) {
       var e = stepPick(p, dt, env, st);
       t += dt;
-      if (e.goal) return { hit: true, t: t, x: p.x, y: p.y, p: p };
-      if (e.dead) return { hit: false, t: t, x: p.x, y: p.y, p: p };
+      if (e.goal) return { hit: true, goalIndex: e.goalIndex, t: t, x: p.x, y: p.y, p: p };
+      if (e.dead) return { hit: false, goalIndex: -1, t: t, x: p.x, y: p.y, p: p };
     }
-    return { hit: false, t: t, x: p.x, y: p.y, p: p };
+    return { hit: false, goalIndex: -1, t: t, x: p.x, y: p.y, p: p };
   }
 
   /* dotted preview: sample points of the flight */
@@ -518,7 +753,7 @@ var MODEL = (function () {
   }
 
   return {
-    TAU: TAU, clamp: clamp,
+    TAU: TAU, clamp: clamp, STAGE_TABLE: STAGE_TABLE,
     makeEnv: makeEnv, buildStage: buildStage, makePick: makePick,
     stepPick: stepPick, simulate: simulate, previewPath: previewPath
   };
@@ -761,7 +996,8 @@ var SFX = (function () {
     wind: 0,
     hintOn: false,
     firstShot: true,
-    starsByStage: [0, 0, 0],
+    starsByStage: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    saved: null, lastPts: 0, lastStars: 3, newlyUnlocked2: false,
     last: 0
   };
 
@@ -793,11 +1029,13 @@ var SFX = (function () {
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     G.env = MODEL.makeEnv(W, H);
     S = G.env.S;
-    loadStage(G.stageIndex, true);
+    loadStage(G.stageIndex);
   }
 
   /* ---------------- stage ---------------- */
-  function loadStage(i, keepScore) {
+  function loadStage(i) {
+    i = Math.max(0, Math.min(9, i));
+    if (!levelOpen(i)) i = highestOpen();
     G.stageIndex = i;
     G.stage = MODEL.buildStage(i, G.env);
     G.picksLeft = G.stage.picksLeft;
@@ -813,24 +1051,22 @@ var SFX = (function () {
     G.wind = 0;
     renderBackground();
     updateHUD();
-    var hintTxt = ['피크를 뒤로 당겼다 놓아라!', '앰프 위로 크게 띄워라!', '바람이 잦아들 때 던져라!'][i];
-    elHint.textContent = hintTxt;
-    if (i === 0) {
-      showHint(G.firstShot);
-    } else {
-      showHint(true);
-      clearTimeout(hintTimer);
-      hintTimer = setTimeout(function () { if (G.status === 'aim') showHint(false); }, 4200);
-    }
-    var names = ['사운드 체크', '앰프 스택', '앵콜 무대'];
-    document.getElementById('stageNum').textContent = 'STAGE ' + (i + 1) + ' / 3';
-    document.getElementById('stageName').textContent = names[i];
+    elHint.textContent = G.stage.sub;
+    showHint(i === 0 ? G.firstShot : true);
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(function () { if (G.status === 'aim') showHint(false); }, 4600);
+    document.getElementById('stageNum').textContent =
+      'STAGE ' + G.stage.stage + ' · ' + G.stage.stage + '-' + G.stage.level;
+    document.getElementById('stageName').textContent = G.stage.name;
+    G.saved.last = i;
+    saveProgress();
   }
 
   /* ---------------- HUD ---------------- */
   var elScore = document.getElementById('scoreVal');
   var elPickRow = document.getElementById('pickRow');
   var elHint = document.getElementById('hintEl');
+  var elFanRow = document.getElementById('fanRow');
 
   function updateHUD() {
     elScore.textContent = Math.round(G.shownScore).toLocaleString('en-US');
@@ -840,7 +1076,22 @@ var SFX = (function () {
       html += '<span class="pk' + (i < G.picksLeft ? '' : ' spent') + '"></span>';
     }
     elPickRow.innerHTML = html;
+
+    var goals = G.stage ? G.stage.goals : [];
+    if (goals.length > 1) {
+      var h = '';
+      for (var j = 0; j < goals.length; j++) {
+        h += '<span class="fan' + (goals[j].done ? ' done' : '') + '">'
+          + goals[j].label + (goals[j].done ? ' ✓' : '') + '</span>';
+      }
+      elFanRow.innerHTML = h;
+      elFanRow.style.display = 'flex';
+    } else {
+      elFanRow.innerHTML = '';
+      elFanRow.style.display = 'none';
+    }
   }
+
   var hintTimer = null;
   function showHint(on) {
     G.hintOn = !!on;
@@ -854,7 +1105,7 @@ var SFX = (function () {
     el.classList.toggle('show', !!on);
   }
   function hideAll() {
-    ['ovTitle', 'ovClear', 'ovFail', 'ovDone'].forEach(function (k) { ov(k, false); });
+    ['ovTitle', 'ovClear', 'ovFail', 'ovDone', 'ovSelect'].forEach(function (k) { ov(k, false); });
   }
 
   /* ---------------- background ---------------- */
@@ -1026,16 +1277,16 @@ var SFX = (function () {
     }
     g.restore();
 
-    /* --- fan hand behind the stage monitors --- */
-    drawGoalBase(g, st.goal, env);
+    /* --- fan hands behind the stage monitors --- */
+    for (var gbi = 0; gbi < st.goals.length; gbi++) drawGoalBase(g, st.goals[gbi], env);
 
     /* --- props --- */
     for (var p = 0; p < st.obstacles.length; p++) {
       drawProp(g, st.obstacles[p], env);
     }
 
-    /* --- goal structure --- */
-    drawGoalStatic(g, st.goal, env);
+    /* --- goal structures --- */
+    for (var gsi = 0; gsi < st.goals.length; gsi++) drawGoalStatic(g, st.goals[gsi], env);
 
     /* --- crowd (front of stage) --- */
     drawCrowd(g, env);
@@ -1345,34 +1596,45 @@ var SFX = (function () {
     } else {
       var cx = gl.x + gl.w / 2;
       var cy = gl.y + gl.h * 0.52;
+      var done = !!gl.done;
       /* catch zone */
       g.save();
       g.beginPath();
       g.ellipse(cx, cy, gl.w * 0.52, gl.h * 0.52, 0, 0, TAU);
       var fg = g.createRadialGradient(cx, cy, 0, cx, cy, gl.w * 0.6);
-      fg.addColorStop(0, 'rgba(130,245,255,0.26)');
-      fg.addColorStop(0.7, 'rgba(90,200,255,0.10)');
-      fg.addColorStop(1, 'rgba(90,200,255,0)');
+      if (done) {
+        fg.addColorStop(0, 'rgba(255,222,155,0.34)');
+        fg.addColorStop(0.7, 'rgba(255,180,90,0.14)');
+        fg.addColorStop(1, 'rgba(255,180,90,0)');
+      } else {
+        fg.addColorStop(0, 'rgba(130,245,255,0.26)');
+        fg.addColorStop(0.7, 'rgba(90,200,255,0.10)');
+        fg.addColorStop(1, 'rgba(90,200,255,0)');
+      }
       g.fillStyle = fg;
       g.fill();
       /* hoop */
-      g.strokeStyle = 'rgba(150,248,255,0.95)';
+      g.strokeStyle = done ? 'rgba(255,214,130,0.98)' : 'rgba(150,248,255,0.95)';
       g.lineWidth = Math.max(2.5, S2 * 0.011);
-      g.shadowColor = 'rgba(90,230,255,0.95)';
+      g.shadowColor = done ? 'rgba(255,190,90,0.95)' : 'rgba(90,230,255,0.95)';
       g.shadowBlur = S2 * 0.06;
       g.beginPath();
       g.ellipse(cx, cy, gl.w * 0.60, gl.h * 0.56, 0, 0, TAU);
       g.stroke();
       g.restore();
+      /* a received pick stays in the hoop */
+      if (done) {
+        drawPickShape(g, cx, cy, Math.min(gl.w, gl.h) * 0.22, -0.45, 0.95, true);
+      }
       /* label */
       g.save();
       g.font = '800 ' + (S2 * 0.030) + 'px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif';
       g.textAlign = 'center';
       g.textBaseline = 'middle';
-      g.fillStyle = 'rgba(160,248,255,0.85)';
-      g.shadowColor = 'rgba(90,230,255,0.8)';
+      g.fillStyle = done ? 'rgba(255,214,140,0.95)' : 'rgba(160,248,255,0.85)';
+      g.shadowColor = done ? 'rgba(255,180,80,0.8)' : 'rgba(90,230,255,0.8)';
       g.shadowBlur = S2 * 0.04;
-      g.fillText(gl.label, cx, gl.y - S2 * 0.038);
+      g.fillText(done ? (gl.label + ' ✓') : gl.label, cx, gl.y - S2 * 0.038);
       g.restore();
     }
   }
@@ -1469,47 +1731,54 @@ var SFX = (function () {
   }
 
   function drawGoalGlow(time) {
-    var gl = G.stage.goal;
-    if (!gl) return;
-    var cx = gl.x + gl.w / 2, cy = gl.y + gl.h / 2;
-    var pulse = 0.5 + 0.5 * Math.sin(time * 2.4);
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    var r = Math.max(gl.w, gl.h) * (0.85 + pulse * 0.18);
-    if (gl.kind === 'vip') {
-      var sway = Math.sin(time * 0.55) * Sf(0.035);
-      var sg = ctx.createLinearGradient(0, 0, 0, gl.y + gl.h * 0.5);
-      sg.addColorStop(0, 'rgba(255,215,150,0)');
-      sg.addColorStop(0.72, 'rgba(255,210,145,0.075)');
-      sg.addColorStop(1, 'rgba(255,215,150,0.17)');
-      ctx.fillStyle = sg;
-      ctx.beginPath();
-      ctx.moveTo(cx - Sf(0.018) + sway * 0.35, 0);
-      ctx.lineTo(cx + Sf(0.018) + sway * 0.35, 0);
-      ctx.lineTo(cx + gl.w * 0.62 + sway, gl.y + gl.h * 0.55);
-      ctx.lineTo(cx - gl.w * 0.62 + sway, gl.y + gl.h * 0.55);
-      ctx.closePath();
-      ctx.fill();
-    }
-    var grd = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 1.8);
-    var col = gl.kind === 'vip' ? '255,190,90' : '120,240,255';
-    grd.addColorStop(0, 'rgba(' + col + ',' + (0.26 + pulse * 0.12) + ')');
-    grd.addColorStop(0.45, 'rgba(' + col + ',0.09)');
-    grd.addColorStop(1, 'rgba(' + col + ',0)');
-    ctx.fillStyle = grd;
-    ctx.beginPath(); ctx.arc(cx, cy, r * 1.8, 0, TAU); ctx.fill();
-    ctx.restore();
+    var st = G.stage;
+    if (!st || !st.goals.length) return;
+    for (var gi = 0; gi < st.goals.length; gi++) {
+      var gl = st.goals[gi];
+      var cx = gl.x + gl.w / 2, cy = gl.y + gl.h / 2;
+      var pulse = 0.5 + 0.5 * Math.sin(time * 2.4 + gi * 1.3);
+      var done = !!gl.done;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      var r = Math.max(gl.w, gl.h) * (0.85 + pulse * 0.18);
+      if (gl.kind === 'vip') {
+        var sway = Math.sin(time * 0.55) * Sf(0.035);
+        var sg = ctx.createLinearGradient(0, 0, 0, gl.y + gl.h * 0.5);
+        sg.addColorStop(0, 'rgba(255,215,150,0)');
+        sg.addColorStop(0.72, 'rgba(255,210,145,0.075)');
+        sg.addColorStop(1, 'rgba(255,215,150,0.17)');
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        ctx.moveTo(cx - Sf(0.018) + sway * 0.35, 0);
+        ctx.lineTo(cx + Sf(0.018) + sway * 0.35, 0);
+        ctx.lineTo(cx + gl.w * 0.62 + sway, gl.y + gl.h * 0.55);
+        ctx.lineTo(cx - gl.w * 0.62 + sway, gl.y + gl.h * 0.55);
+        ctx.closePath();
+        ctx.fill();
+      }
+      var grd = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 1.8);
+      var col = gl.kind === 'vip' ? '255,190,90' : (done ? '255,205,120' : '120,240,255');
+      var boost = done ? 1.12 : 1;
+      grd.addColorStop(0, 'rgba(' + col + ',' + ((0.26 + pulse * 0.12) * boost) + ')');
+      grd.addColorStop(0.45, 'rgba(' + col + ',0.09)');
+      grd.addColorStop(1, 'rgba(' + col + ',0)');
+      ctx.fillStyle = grd;
+      ctx.beginPath(); ctx.arc(cx, cy, r * 1.8, 0, TAU); ctx.fill();
+      ctx.restore();
 
-    ctx.save();
-    for (var i = 0; i < 7; i++) {
-      var ph = (time * 0.35 + i * 0.37) % 1;
-      var sx = cx + Math.sin(i * 2.1 + time * 0.8) * gl.w * 0.55;
-      var sy = gl.y + gl.h - ph * gl.h * 2.2;
-      var al = Math.sin(ph * Math.PI) * 0.7;
-      ctx.fillStyle = gl.kind === 'vip' ? 'rgba(255,220,150,' + al + ')' : 'rgba(180,250,255,' + al + ')';
-      ctx.beginPath(); ctx.arc(sx, sy, Math.max(1, Sf(0.005)) * (1 - ph * 0.5), 0, TAU); ctx.fill();
+      ctx.save();
+      for (var i = 0; i < 7; i++) {
+        var ph = (time * 0.35 + i * 0.37 + gi * 0.21) % 1;
+        var sx = cx + Math.sin(i * 2.1 + time * 0.8 + gi) * gl.w * 0.55;
+        var sy = gl.y + gl.h - ph * gl.h * 2.2;
+        var al = Math.sin(ph * Math.PI) * 0.7;
+        ctx.fillStyle = (gl.kind === 'vip' || done)
+          ? 'rgba(255,220,150,' + al + ')'
+          : 'rgba(180,250,255,' + al + ')';
+        ctx.beginPath(); ctx.arc(sx, sy, Math.max(1, Sf(0.005)) * (1 - ph * 0.5), 0, TAU); ctx.fill();
+      }
+      ctx.restore();
     }
-    ctx.restore();
   }
   function Sf(v) { return G.env.S * v; }
 
@@ -1736,13 +2005,14 @@ var SFX = (function () {
       });
     }
   }
-  function confettiBurst() {
+  function confettiBurst(gl) {
     var S2 = G.env.S;
+    gl = gl || G.stage.goals[0];
     var cols = ['#ff3f9e', '#ffd257', '#5be6ff', '#b06bff', '#ffffff', '#ff8a5b'];
     for (var i = 0; i < 110; i++) {
       G.confetti.push({
-        x: G.stage.goal.x + G.stage.goal.w * rand(0.1, 0.9) + rand(-1, 1) * S2 * 0.2,
-        y: G.stage.goal.y + rand(-0.4, 0.4) * S2 * 0.3,
+        x: gl.x + gl.w * rand(0.1, 0.9) + rand(-1, 1) * S2 * 0.2,
+        y: gl.y + rand(-0.4, 0.4) * S2 * 0.3,
         vx: rand(-1, 1) * S2 * 0.5,
         vy: rand(-1.6, -0.2) * S2 * 0.5,
         w: rand(S2 * 0.008, S2 * 0.018),
@@ -1835,29 +2105,170 @@ var SFX = (function () {
     showHint(false);
   }
 
+  /* ---------------- progress (localStorage) ---------------- */
+  var SAVE_KEY = 'angrypick.v3';
+  function blankSave() { return { stars: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], last: 0 }; }
+  function loadSave() {
+    try {
+      var raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return blankSave();
+      var o = JSON.parse(raw);
+      var s = blankSave();
+      if (o && o.stars && o.stars.length) {
+        for (var i = 0; i < 10; i++) s.stars[i] = Math.max(0, Math.min(3, o.stars[i] | 0));
+      }
+      if (o && typeof o.last === 'number') s.last = Math.max(0, Math.min(9, o.last | 0));
+      return s;
+    } catch (e) { return blankSave(); }
+  }
+  function saveProgress() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 3, stars: G.saved.stars, last: G.stageIndex }));
+    } catch (e) { }
+  }
+  function clearedCount() {
+    var n = 0;
+    for (var i = 0; i < 10; i++) if (G.saved.stars[i] > 0) n++;
+    return n;
+  }
+  function starCount() {
+    var n = 0;
+    for (var i = 0; i < 10; i++) n += (G.saved.stars[i] || 0);
+    return n;
+  }
+  function stage2Open() {
+    for (var i = 0; i < 5; i++) if (!(G.saved.stars[i] > 0)) return false;
+    return true;
+  }
+  function levelOpen(i) {
+    i = Math.max(0, Math.min(9, i));
+    if (i === 0) return true;
+    if (i === 5) return stage2Open();
+    if (i > 5 && !stage2Open()) return false;
+    return (G.saved.stars[i - 1] || 0) > 0;
+  }
+  function highestOpen() {
+    var h = 0;
+    for (var i = 0; i < 10; i++) if (levelOpen(i)) h = i;
+    return h;
+  }
+
+  /* ---------------- flow ---------------- */
+  function clearMsgFor(st) {
+    var m = [
+      '관객이 피크를 받았다!',
+      '앰프를 넘어 완벽한 궤적!',
+      'VIP 박스에 꽂혔다!',
+      '연기 기둥 사이로 정확히!',
+      '하이 트러스까지 닿았다!',
+      '두 관객 모두 피크를 받았다!',
+      '앰프를 넘어 둘 다 성공!',
+      '기둥 사이 두 팬 존 모두!',
+      '연기와 조명 사이, 두 관객 환호!',
+      '마지막 앵콜, 두 관객 모두 환호!'
+    ];
+    return m[st.index] || '팬 존 클리어!';
+  }
+  function failMsgFor(st) {
+    var got = 0;
+    for (var i = 0; i < st.goals.length; i++) if (st.goals[i].done) got++;
+    if (st.goals.length > 1 && got > 0) {
+      return '한 명은 받았는데… 남은 관객에게 닿지 못했어!';
+    }
+    var m = [
+      '궤적을 다시 보고 던져봐!',
+      '앰프 위로 더 크게 띄워봐!',
+      '바람이 잦아들 때가 기회야!',
+      '연기 기둥보다 높게 띄워봐!',
+      '트러스 높이까지 더 세게!',
+      '두 팬 존을 하나씩 노려봐!',
+      '앰프를 넘겨서 던져봐!',
+      '기둥 사이 틈을 노려봐!',
+      '바람을 읽고 두 번 던져!',
+      '마지막 한 명까지, 다시!'
+    ];
+    return m[st.index] || '다시 도전!';
+  }
+
+  function onGoalHit(idx) {
+    if (G.status !== 'fly') return;
+    var st = G.stage, gl = st.goals[idx];
+    if (!gl || gl.done) return;
+    gl.done = true;
+    G.picksLeft = Math.max(0, G.picksLeft - 1);
+    G.score += 400;
+    G.shake = Sf(0.010);
+    spark(G.pick.x, G.pick.y, 24, '180,250,255', Sf(0.5));
+    confettiBurst(gl);
+    SFX.cheer();
+    renderBackground();
+    updateHUD();
+
+    var remaining = 0;
+    for (var i = 0; i < st.goals.length; i++) if (!st.goals[i].done) remaining++;
+
+    if (remaining === 0) { onWin(); return; }
+
+    if (G.picksLeft <= 0) {
+      G.status = 'fail';
+      SFX.fail();
+      setTimeout(function () {
+        if (G.status !== 'fail') return;
+        document.getElementById('failMsg').textContent = failMsgFor(G.stage);
+        ov('ovFail', true);
+      }, 900);
+      return;
+    }
+
+    G.status = 'fanhit';
+    elHint.textContent = gl.label + ' 완료!  남은 관객 ' + remaining + '명';
+    showHint(true);
+    clearTimeout(hintTimer);
+    setTimeout(function () {
+      if (G.status !== 'fanhit') return;
+      G.pick = MODEL.makePick(G.env, G.stage);
+      G.pick.angle = -0.5;
+      G.status = 'aim';
+      SFX.click();
+      hintTimer = setTimeout(function () { if (G.status === 'aim') showHint(false); }, 2600);
+    }, 950);
+  }
+
   function onWin() {
+    var st = G.stage;
     if (G.status !== 'fly') return;
     G.status = 'win';
     G.shake = Sf(0.012);
-    confettiBurst();
+    confettiBurst(st.goals[st.goals.length - 1]);
     spark(G.pick.x, G.pick.y, 26, '180,250,255', Sf(0.55));
     SFX.cheer();
 
-    var used = G.stage.picksLeft - G.picksLeft + 1;
-    var stars = used <= 1 ? 3 : (used === 2 ? 2 : 1);
-    G.starsByStage[G.stageIndex] = Math.max(G.starsByStage[G.stageIndex] || 0, stars);
-    var pts = 1000 + 500 * G.picksLeft;
-    G.score += pts;
+    var need = st.goals.length;
+    var used = st.picksLeft - G.picksLeft;
+    var stars = used <= need ? 3 : (used <= need + 1 ? 2 : 1);
+    var pts = 400 * need + 600 + 500 * G.picksLeft;
+    G.score += 600 + 500 * G.picksLeft;
+    G.lastPts = pts;
+    G.lastStars = stars;
+    var wasOpen = stage2Open();
+    G.saved.stars[st.index] = Math.max(G.saved.stars[st.index] || 0, stars);
+    saveProgress();
+    G.newlyUnlocked2 = (st.index === 4 && !wasOpen);
+    updateHUD();
 
     setTimeout(function () {
       if (G.status !== 'win') return;
-      document.getElementById('clearKicker').textContent = 'STAGE ' + (G.stageIndex + 1) + ' CLEAR';
-      document.getElementById('clearMsg').textContent = ['관객이 피크를 받았다!', '앰프를 넘어 완벽한 궤적!', 'VIP 박스에 꽂혔다!'][G.stageIndex];
-      document.getElementById('clearPt').textContent = pts.toLocaleString('en-US');
+      document.getElementById('clearKicker').textContent =
+        'STAGE ' + st.stage + ' · ' + st.stage + '-' + st.level + ' CLEAR';
+      document.getElementById('clearMsg').textContent = clearMsgFor(st);
+      document.getElementById('clearPt').textContent = G.lastPts.toLocaleString('en-US');
       for (var i = 0; i < 3; i++) {
-        document.getElementById('st' + i).classList.toggle('on', i < stars);
+        document.getElementById('st' + i).classList.toggle('on', i < G.lastStars);
       }
-      document.getElementById('btnNext').textContent = G.stageIndex >= 2 ? '결과 보기' : '다음 무대';
+      var note = document.getElementById('unlockNote');
+      note.classList.toggle('show', !!G.newlyUnlocked2);
+      var nb = document.getElementById('btnNext');
+      nb.textContent = (st.index === 9) ? '결과 보기' : (G.newlyUnlocked2 ? 'STAGE 2 시작' : '다음 무대');
       ov('ovClear', true);
     }, 1050);
   }
@@ -1873,16 +2284,14 @@ var SFX = (function () {
       SFX.fail();
       setTimeout(function () {
         if (G.status !== 'fail') return;
-        var msgs = ['궤적을 다시 보고 던져봐!', '앰프 위로 더 크게 띄워봐!', '바람이 잦아들 때가 기회야!'];
-        document.getElementById('failMsg').textContent = msgs[G.stageIndex];
+        document.getElementById('failMsg').textContent = failMsgFor(G.stage);
         ov('ovFail', true);
       }, 620);
     } else {
       G.status = 'aim';
       setTimeout(function () {
         if (G.status !== 'aim') return;
-        var st = G.stage;
-        G.pick = MODEL.makePick(G.env, st);
+        G.pick = MODEL.makePick(G.env, G.stage);
         G.pick.angle = -0.5;
         SFX.click();
       }, 480);
@@ -1891,36 +2300,100 @@ var SFX = (function () {
 
   function nextStage() {
     ov('ovClear', false);
-    if (G.stageIndex >= 2) {
-      ov('ovDone', false);
-      var tot = 0;
-      for (var i = 0; i < 3; i++) tot += G.starsByStage[i] || 0;
-      document.getElementById('finScore').textContent = G.score.toLocaleString('en-US');
-      document.getElementById('finStars').textContent = tot + ' / 9';
-      setTimeout(function () {
-        SFX.win();
-        ov('ovDone', true);
-      }, 180);
-      G.status = 'done';
-      return;
-    }
-    loadStage(G.stageIndex + 1);
-    G.score += 0;
+    if (G.stageIndex >= 9) { showFinish(); return; }
+    var nx = G.stageIndex + 1;
+    if (!levelOpen(nx)) { openSelect(); return; }
+    loadStage(nx);
+    G.status = 'aim';
+  }
+
+  function showFinish() {
+    ov('ovClear', false);
+    G.status = 'done';
+    document.getElementById('finScore').textContent = G.score.toLocaleString('en-US');
+    document.getElementById('finStars').textContent = starCount() + ' / 30';
+    var all = clearedCount() === 10;
+    document.getElementById('finMsg').textContent = all
+      ? '두 스테이지, 열 개의 무대를 모두 클리어했어!'
+      : '여기까지! 무대 선택에서 이어서 도전해.';
+    setTimeout(function () { SFX.win(); ov('ovDone', true); }, 180);
   }
 
   function retryStage() {
     hideAll();
     loadStage(G.stageIndex);
+    G.status = 'aim';
     SFX.click();
   }
 
   function resetAll() {
+    hideAll();
     G.score = 0;
     G.shownScore = 0;
-    G.starsByStage = [0, 0, 0];
     G.firstShot = true;
-    hideAll();
     loadStage(0);
+    G.status = 'aim';
+  }
+
+  /* ---------------- stage select ---------------- */
+  function updateTitle() {
+    var el = document.getElementById('titleProg');
+    if (!el) return;
+    var t = '클리어 ' + clearedCount() + ' / 10 · ★ ' + starCount() + ' / 30';
+    if (stage2Open()) t += ' · STAGE 2 해금';
+    el.textContent = t;
+    var b = document.getElementById('btnStart');
+    if (b) {
+      var n = Math.max(0, Math.min(9, G.stageIndex));
+      b.textContent = (clearedCount() > 0 || n > 0)
+        ? ('이어서 하기 · ' + (n < 5 ? '1-' : '2-') + ((n % 5) + 1))
+        : '무대 오르기';
+    }
+  }
+
+  function buildSelect() {
+    var rows = [document.getElementById('lvs1'), document.getElementById('lvs2')];
+    for (var s = 0; s < 2; s++) {
+      var h = '';
+      for (var l = 1; l <= 5; l++) {
+        var i = s * 5 + l - 1;
+        var stars = G.saved.stars[i] || 0;
+        var open = levelOpen(i);
+        var stx = '';
+        for (var k = 0; k < 3; k++) stx += (k < stars ? '★' : '☆');
+        var cls = 'lvbtn' + (open ? '' : ' lock') + (i === G.stageIndex ? ' on' : '');
+        h += '<button class="' + cls + '" data-i="' + i + '"' + (open ? '' : ' disabled') + '>'
+          + (open ? '' : '<span class="lk">🔒</span>')
+          + '<b>' + (s + 1) + '-' + l + '</b>'
+          + '<span class="lvst">' + (open ? stx : '') + '</span>'
+          + '<i>' + MODEL.STAGE_TABLE[i].name + '</i></button>';
+      }
+      rows[s].innerHTML = h;
+    }
+    var blk = document.getElementById('selblk2');
+    var locked = !stage2Open();
+    blk.classList.toggle('lock', locked);
+    document.getElementById('lockMsg').textContent = locked
+      ? 'STAGE 1의 5단계를 모두 클리어하면 해금'
+      : '해금됨 · 관객 2명';
+    document.getElementById('selProg').textContent =
+      '클리어 ' + clearedCount() + ' / 10 · ★ ' + starCount() + ' / 30';
+  }
+
+  function openSelect() {
+    buildSelect();
+    ov('ovSelect', true);
+    SFX.init();
+    SFX.click();
+  }
+
+  function pickLevel(i) {
+    if (!levelOpen(i)) return;
+    hideAll();
+    loadStage(i);
+    G.status = 'aim';
+    SFX.init();
+    SFX.click();
   }
 
   /* ---------------- input ---------------- */
@@ -1992,7 +2465,26 @@ var SFX = (function () {
     SFX.init(); SFX.click();
     ov('ovTitle', false);
     G.status = 'aim';
-    showHint(G.stageIndex === 0);
+    showHint(true);
+  });
+  document.getElementById('btnSelect').addEventListener('click', openSelect);
+  document.getElementById('btnSel').addEventListener('click', openSelect);
+  document.getElementById('btnSel2').addEventListener('click', openSelect);
+  document.getElementById('btnSel3').addEventListener('click', openSelect);
+  document.getElementById('btnSelClose').addEventListener('click', function () {
+    ov('ovSelect', false);
+    SFX.click();
+  });
+  ['lvs1', 'lvs2'].forEach(function (id) {
+    var box = document.getElementById(id);
+    box.addEventListener('click', function (e) {
+      var t = e.target;
+      while (t && t !== box && !(t.className && String(t.className).indexOf('lvbtn') >= 0)) t = t.parentNode;
+      if (!t || t === box || t.disabled) return;
+      var i = parseInt(t.getAttribute('data-i'), 10);
+      if (isNaN(i)) return;
+      pickLevel(i);
+    });
   });
   document.getElementById('btnNext').addEventListener('click', function () { SFX.click(); nextStage(); });
   document.getElementById('btnRetry').addEventListener('click', function () { retryStage(); });
@@ -2040,7 +2532,7 @@ var SFX = (function () {
           G.shake = Math.min(Sf(0.012), G.shake + sp / G.env.vmax * Sf(0.010));
         }
       }
-      if (ev.goal) onWin();
+      if (ev.goal) onGoalHit(ev.goalIndex);
       else if (ev.dead) onMiss();
     }
 
@@ -2118,7 +2610,7 @@ var SFX = (function () {
         G.pick.angle + (G.drag ? 0 : Math.sin(G.t * 2) * 0.25), 1, true);
     } else if (G.status === 'fly' && G.pick) {
       drawPickShape(ctx, G.pick.x, G.pick.y, G.env.pickR, G.pick.angle, 1, true);
-    } else if ((G.status === 'win' || G.status === 'fail') && G.pick) {
+    } else if ((G.status === 'win' || G.status === 'fail' || G.status === 'fanhit') && G.pick && !G.pick.caught) {
       drawPickShape(ctx, G.pick.x, G.pick.y, G.env.pickR, G.pick.angle, 1, true);
     }
 
@@ -2161,8 +2653,10 @@ var SFX = (function () {
   document.addEventListener('visibilitychange', function () { last = 0; });
 
   /* ---------------- boot ---------------- */
+  G.saved = loadSave();
+  G.stageIndex = levelOpen(G.saved.last) ? G.saved.last : highestOpen();
   resize();
-  loadStage(0);
+  updateTitle();
   ov('ovTitle', true);
   G.status = 'title';
   requestAnimationFrame(frame);
@@ -2170,6 +2664,20 @@ var SFX = (function () {
   /* debug handle (used by automated checks) */
   window.__pickGame = {
     G: G,
+    setLevel: function (i) {
+      hideAll(); loadStage(i); G.status = 'aim'; updateHUD(); return G.stageIndex;
+    },
+    resetProgress: function () {
+      G.saved = blankSave(); saveProgress();
+      G.score = 0; G.shownScore = 0;
+      hideAll(); loadStage(0); G.status = 'aim'; updateTitle();
+      return true;
+    },
+    goals: function () {
+      return G.stage.goals.map(function (g) {
+        return { x: g.x, y: g.y, w: g.w, h: g.h, done: g.done, label: g.label };
+      });
+    },
     launchAngle: function (deg, power) {
       if (G.status !== 'aim') return 'not-aiming';
       var env = G.env;
@@ -2185,7 +2693,18 @@ var SFX = (function () {
       var env = G.env;
       var a = deg * Math.PI / 180;
       var spd = (power || 1) * env.vmax;
-      return MODEL.simulate(G.stage, env, Math.cos(a) * spd, Math.sin(a) * spd, 7);
+      var r = MODEL.simulate(G.stage, env, Math.cos(a) * spd, Math.sin(a) * spd, 7);
+      return { hit: r.hit, goalIndex: r.goalIndex, t: r.t, x: r.x, y: r.y };
+    },
+    simulatePull: function (dx, dy) {
+      var env = G.env;
+      var len = Math.sqrt(dx * dx + dy * dy);
+      if (len > env.maxDrag) { dx *= env.maxDrag / len; dy *= env.maxDrag / len; }
+      var vx = dx * env.k, vy = -dy * env.k;
+      var vl = Math.sqrt(vx * vx + vy * vy);
+      if (vl > env.vmax) { vx *= env.vmax / vl; vy *= env.vmax / vl; }
+      var r = MODEL.simulate(G.stage, env, vx, vy, 7);
+      return { hit: r.hit, goalIndex: r.goalIndex, t: r.t, x: r.x, y: r.y };
     }
   };
 })();
