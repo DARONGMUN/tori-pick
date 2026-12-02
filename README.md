@@ -7,4 +7,4 @@
 - **스테이지 2 (2-1 ~ 2-5)** · 관객 2명 — 두 관객 모두에게 피크를 전달하면 클리어
 - 스테이지 1의 5단계를 모두 깨면 스테이지 2가 열립니다 (진행 상황은 브라우저에 저장).
 
-▶ https://darongmun.github.io/angry-pick/
+▶ https://darongmun.github.io/tori-pick/
