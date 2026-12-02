@@ -1145,10 +1145,14 @@ var SFX = (function () {
     /* --- ToRi logo on the back wall: a pale gobo light, barely there so the
        pick, the fan zones and the wind arrows stay the brightest things --- */
     if (logoOK && logo.naturalWidth) {
-      var lw = POR ? Math.min(W * 0.74, S * 0.92) : Math.min(W * 0.22, S * 0.62);
+      /* portrait: the wordmark sits in the open wall between the light rig and
+         the figure, centred on the stage's empty middle (~44.5% of the height),
+         at a little over half the screen width */
+      var lw = POR ? Math.min(W * 0.52, S * 0.56) : Math.min(W * 0.22, S * 0.62);
       var lh = lw * (logo.naturalHeight / logo.naturalWidth);
-      var lcx = W * (POR ? 0.545 : 0.52);
-      var ltop = Math.max(H * (POR ? 0.125 : 0.135), S * 0.12);
+      var lcx = W * (POR ? 0.50 : 0.52);
+      var ltop = POR ? (H * 0.445 - lh / 2)
+                     : Math.max(H * 0.20, S * 0.185);
       g.save();
       g.globalCompositeOperation = 'lighter';
       g.globalAlpha = 0.12;
