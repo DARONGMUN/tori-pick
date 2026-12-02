@@ -367,19 +367,19 @@ var MODEL = (function () {
   var STAGE_TABLE = [
     { name: '사운드 체크',     sub: '스테이지 모니터 위 팬 존에 피크를!',  picks: 3, wind: 0,     layout: 'check'  },
     { name: '앰프 스택',       sub: '앰프와 마이크 스탠드를 넘어라!',      picks: 3, wind: 0,     layout: 'amps'   },
-    { name: '앵콜 무대',       sub: '이중 무대 위 팬 존에 피크를!',        picks: 4, wind: 0.070, layout: 'encore' },
-    { name: '스모크 브레이크', sub: '연기 기둥을 넘어 팬 존에 꽂아라!',    picks: 4, wind: 0.035, layout: 'smoke'  },
-    { name: '라스트 콜',       sub: '하이 트러스의 마지막 팬 존!',         picks: 4, wind: 0.055, layout: 'finale' },
+    { name: '앵콜 무대',       sub: '이중 무대 위 팬 존에 피크를!',        picks: 4, wind: 0.080, layout: 'encore' },
+    { name: '스모크 브레이크', sub: '연기 기둥을 넘어 팬 존에 꽂아라!',    picks: 4, wind: 0.055, layout: 'smoke'  },
+    { name: '라스트 콜',       sub: '하이 트러스의 마지막 팬 존!',         picks: 4, wind: 0.085, layout: 'finale' },
     { name: '더블 팬존',       sub: '관객 두 명 모두에게 피크를!',         picks: 4, wind: 0,     layout: 'duo1'   },
     { name: '앰프 너머',       sub: '앰프를 넘어 두 팬 존에!',             picks: 4, wind: 0,     layout: 'duo2'   },
     { name: '마이크 포레스트', sub: '기둥 사이 두 팬 존을 모두 맞혀라!',   picks: 4, wind: 0,     layout: 'duo3'   },
-    { name: '스모크 & 스포트', sub: '연기와 조명 사이 두 관객에게!',       picks: 5, wind: 0.040, layout: 'duo4'   },
-    { name: '라스트 앵콜',     sub: '마지막 무대, 두 관객 모두에게!',      picks: 5, wind: 0.062, layout: 'duo5'   },
+    { name: '스모크 & 스포트', sub: '연기와 조명 사이 두 관객에게!',       picks: 5, wind: 0.060, layout: 'duo4'   },
+    { name: '라스트 앵콜',     sub: '마지막 무대, 두 관객 모두에게!',      picks: 5, wind: 0.090, layout: 'duo5'   },
     { name: '트리플 팬존',     sub: '관객 세 명 모두에게 피크를!',         picks: 5, wind: 0,     layout: 'tri1'   },
-    { name: '앰프 라인',       sub: '앰프를 넘어 세 팬 존에!',             picks: 5, wind: 0,     layout: 'tri2'   },
-    { name: '마이크 정글',     sub: '기둥 사이 세 팬 존을 모두 맞혀라!',   picks: 6, wind: 0.030, layout: 'tri3'   },
-    { name: '스모크 트리오',   sub: '연기 사이로 세 관객에게!',           picks: 6, wind: 0.048, layout: 'tri4'   },
-    { name: '파이널 트리오',   sub: '마지막 무대, 세 관객 모두에게!',      picks: 7, wind: 0.060, layout: 'tri5'   }
+    { name: '앰프 피크',       sub: '거대 앰프 스택 위의 팬 존까지!',       picks: 5, wind: 0,     layout: 'tri2'   },
+    { name: '트러스 타워',     sub: '스피커 타워를 넘어 내려앉혀라!',       picks: 6, wind: 0.055, layout: 'tri3'   },
+    { name: '스모크 트리오',   sub: '연기 사이로 세 관객에게!',           picks: 6, wind: 0.075, layout: 'tri4'   },
+    { name: '파이널 트리오',   sub: '마지막 무대, 세 관객 모두에게!',      picks: 7, wind: 0.095, layout: 'tri5'   }
   ];
 
   function buildStage(index, env) {
@@ -539,92 +539,95 @@ var MODEL = (function () {
       var mwT = Math.min(S * 0.140, W * (POR ? 0.190 : 0.170));
 
       if (cfg.layout === 'tri1') {
-        /* 3-1 : three monitors in a row — low, mid riser, high riser */
-        var cA1 = W * (POR ? 0.517 : 0.560);
-        var cB1 = W * (POR ? 0.717 : 0.725);
-        var cC1 = W * (POR ? 0.912 : 0.883);
-        var rB1 = S * (POR ? 0.105 : 0.085);
-        var rC1 = S * (POR ? 0.205 : 0.170);
+        /* 3-1 : the open, flat feed-in — three identical monitors standing on
+           low pedestals, the middle one a step lower.  Nothing tall anywhere,
+           so the skyline is a clean low row. */
+        var cA1 = W * (POR ? 0.505 : 0.545);
+        var cB1 = W * (POR ? 0.712 : 0.722);
+        var cC1 = W * (POR ? 0.912 : 0.896);
+        var rSide1 = S * 0.055;
 
-        goal(cA1, gy - mhT, gwT, ghT, 'FAN 1');
-        st.obstacles.push(solid(cA1 - mwT / 2, gy - mhT, mwT, mhT, 'monitor', 0.45));
+        goal(cA1, gy - rSide1 - mhT, gwT, ghT, 'FAN 1');
+        st.obstacles.push(solid(cA1 - mwT / 2, gy - rSide1, mwT, rSide1, 'riser', 0.5));
+        st.obstacles.push(solid(cA1 - mwT / 2, gy - rSide1 - mhT, mwT, mhT, 'monitor', 0.45));
 
-        goal(cB1, gy - rB1 - mhT, gwT, ghT, 'FAN 2');
-        st.obstacles.push(solid(cB1 - mwT / 2, gy - rB1, mwT, rB1, 'riser', 0.5));
-        st.obstacles.push(solid(cB1 - mwT / 2, gy - rB1 - mhT, mwT, mhT, 'monitor', 0.45));
+        goal(cB1, gy - mhT, gwT, ghT, 'FAN 2');
+        st.obstacles.push(solid(cB1 - mwT / 2, gy - mhT, mwT, mhT, 'monitor', 0.45));
 
-        goal(cC1, gy - rC1 - mhT, gwT, ghT, 'FAN 3');
-        st.obstacles.push(solid(cC1 - mwT / 2, gy - rC1, mwT, rC1, 'riser', 0.5));
-        st.obstacles.push(solid(cC1 - mwT / 2, gy - rC1 - mhT, mwT, mhT, 'monitor', 0.45));
+        goal(cC1, gy - rSide1 - mhT, gwT, ghT, 'FAN 3');
+        st.obstacles.push(solid(cC1 - mwT / 2, gy - rSide1, mwT, rSide1, 'riser', 0.5));
+        st.obstacles.push(solid(cC1 - mwT / 2, gy - rSide1 - mhT, mwT, mhT, 'monitor', 0.45));
 
-        st.obstacles.push(decor(cA1 - mwT * 0.80, gy - S * 0.045, S * 0.026, S * 0.045, 'bottle'));
+        st.obstacles.push(decor(cA1 - mwT * 0.82, gy - S * 0.045, S * 0.026, S * 0.045, 'bottle'));
         st.obstacles.push(decor(ax + W * 0.02, gy - S * 0.012, S * 0.06, S * 0.012, 'cable'));
-        st.obstacles.push(decor(W * 0.47, gy - S * 0.014, S * 0.05, S * 0.014, 'pedal'));
+        st.obstacles.push(decor(W * 0.445, gy - S * 0.014, S * 0.05, S * 0.014, 'pedal'));
 
       } else if (cfg.layout === 'tri2') {
-        /* 3-2 : an amp line in front of the three zones */
-        var cA2 = W * (POR ? 0.575 : 0.588);
-        var cB2 = W * (POR ? 0.760 : 0.752);
-        var cC2 = W * (POR ? 0.917 : 0.890);
-        var span2T = cC2 - ax;
+        /* 3-2 : the peak — one huge amp stack towers in the middle of the stage
+           and its top carries FAN 2.  A low monitor waits in front of it and
+           another sits up on the far riser, so the three zones make a mountain. */
+        var stackCx = W * (POR ? 0.678 : 0.700);
+        var stackH = S * (POR ? 0.380 : 0.330);
+        var stackW = Math.min(S * 0.180, W * (POR ? 0.235 : 0.220));
+        var lowH2 = stackH * 0.60;
+        st.obstacles.push(solid(stackCx - stackW / 2, gy - lowH2, stackW, lowH2, 'amp', 0.5));
+        st.obstacles.push(solid(stackCx - stackW * 0.40, gy - stackH, stackW * 0.80, stackH - lowH2, 'amp', 0.5));
 
-        var aW2 = Math.min(S * 0.125, W * 0.135), aH2 = S * (POR ? 0.175 : 0.150);
-        var aX2 = ax + span2T * 0.36;
-        st.obstacles.push(solid(aX2 - aW2 / 2, gy - aH2, aW2, aH2, 'amp', 0.5));
-        var bW2 = Math.min(S * 0.095, W * 0.105), bH2 = S * (POR ? 0.115 : 0.100);
-        var bX2 = ax + span2T * 0.60;
-        st.obstacles.push(solid(bX2 - bW2 / 2, gy - bH2, bW2, bH2, 'amp', 0.5));
+        goal(stackCx, gy - stackH, gwT, ghT, 'FAN 2');
 
+        var cA2 = W * (POR ? 0.520 : 0.600);
+        var mwA2 = Math.min(S * 0.115, W * 0.150);
         goal(cA2, gy - mhT, gwT, ghT, 'FAN 1');
-        st.obstacles.push(solid(cA2 - mwT / 2, gy - mhT, mwT, mhT, 'monitor', 0.45));
+        st.obstacles.push(solid(cA2 - mwA2 / 2, gy - mhT, mwA2, mhT, 'monitor', 0.45));
 
-        var rB2 = S * (POR ? 0.150 : 0.125);
-        goal(cB2, gy - rB2 - mhT, gwT, ghT, 'FAN 2');
-        st.obstacles.push(solid(cB2 - mwT / 2, gy - rB2, mwT, rB2, 'riser', 0.5));
-        st.obstacles.push(solid(cB2 - mwT / 2, gy - rB2 - mhT, mwT, mhT, 'monitor', 0.45));
-
-        var rC2 = S * (POR ? 0.285 : 0.240);
+        var cC2 = W * (POR ? 0.890 : 0.888);
+        var rC2 = S * (POR ? 0.200 : 0.170);
         goal(cC2, gy - rC2 - mhT, gwT, ghT, 'FAN 3');
         st.obstacles.push(solid(cC2 - mwT / 2, gy - rC2, mwT, rC2, 'riser', 0.5));
         st.obstacles.push(solid(cC2 - mwT / 2, gy - rC2 - mhT, mwT, mhT, 'monitor', 0.45));
 
+        st.obstacles.push(decor(cA2 - mwT * 0.82, gy - S * 0.045, S * 0.026, S * 0.045, 'bottle'));
         st.obstacles.push(decor(ax + W * 0.03, gy - S * 0.016, S * 0.055, S * 0.016, 'cable'));
-        st.obstacles.push(decor(aX2 - aW2 * 0.72, gy - S * 0.045, S * 0.026, S * 0.045, 'bottle'));
-        st.obstacles.push(decor(W * 0.50, gy - S * 0.014, S * 0.05, S * 0.014, 'pedal'));
+        st.obstacles.push(decor(W * 0.36, gy - S * 0.014, S * 0.05, S * 0.014, 'pedal'));
 
       } else if (cfg.layout === 'tri3') {
-        /* 3-3 : mic stands and deck pillars between the hand and the fans */
-        var cA3 = W * (POR ? 0.560 : 0.575);
-        var cB3 = W * (POR ? 0.775 : 0.755);
-        var cC3 = W * (POR ? 0.918 : 0.892);
-        var span3T = cC3 - ax;
+        /* 3-3 : a speaker tower right in front, then the zones step DOWN —
+           the nearest fan is the highest and they fall away to the floor, so
+           every pick has to be lobbed over the tower and dropped behind it. */
+        var cA3 = W * (POR ? 0.588 : 0.612);
+        var cB3 = W * (POR ? 0.778 : 0.778);
+        var cC3 = W * (POR ? 0.928 : 0.906);
 
-        var pA3 = ax + span3T * 0.245, pB3 = ax + span3T * 0.435;
-        var hA3 = S * (POR ? 0.190 : 0.165), hB3 = S * (POR ? 0.125 : 0.108);
-        st.obstacles.push(solid(pA3 - S * 0.026, gy - hA3, S * 0.052, hA3, 'deck', 0.42));
-        st.obstacles.push(solid(pB3 - S * 0.026, gy - hB3, S * 0.052, hB3, 'deck', 0.42));
+        var towerHalf = S * 0.032;
+        var mwA3 = mwT * 0.820;
+        var towerX = cA3 - mwA3 / 2 - S * 0.022 - towerHalf;
+        var towerH = S * (POR ? 0.345 : 0.290);
+        st.obstacles.push(solid(towerX - towerHalf * 1.55, gy - towerH * 0.20, towerHalf * 3.10, towerH * 0.20, 'deck', 0.42));
+        st.obstacles.push(solid(towerX - towerHalf, gy - towerH, towerHalf * 2, towerH * 0.81, 'truss', 0.42));
 
-        var m3T = ax + span3T * 0.335;
-        st.obstacles.push(solid(m3T - S * 0.007, gy - S * 0.215, S * 0.014, S * 0.215, 'mic', 0.42));
-        st.obstacles.push(decor(m3T - S * 0.03, gy - S * 0.215, S * 0.06, S * 0.03, 'michead'));
+        var m3T = cA3 + (cB3 - cA3) * 0.50;
+        st.obstacles.push(solid(m3T - S * 0.007, gy - S * 0.190, S * 0.014, S * 0.190, 'mic', 0.42));
+        st.obstacles.push(decor(m3T - S * 0.03, gy - S * 0.190, S * 0.06, S * 0.03, 'michead'));
 
-        goal(cA3, gy - mhT, gwT, ghT, 'FAN 1');
-        st.obstacles.push(solid(cA3 - mwT / 2, gy - mhT, mwT, mhT, 'monitor', 0.45));
+        /* FAN 1 : the highest, right behind the tower */
+        var rA3 = S * (POR ? 0.315 : 0.278);
+        goal(cA3, gy - rA3 - mhT, gwT, ghT, 'FAN 1');
+        st.obstacles.push(solid(cA3 - mwA3 / 2, gy - rA3, mwA3, rA3, 'riser', 0.5));
+        st.obstacles.push(solid(cA3 - mwA3 / 2, gy - rA3 - mhT, mwA3, mhT, 'monitor', 0.45));
 
-        var rB3 = S * (POR ? 0.150 : 0.130);
+        /* FAN 2 : one step down */
+        var rB3 = S * (POR ? 0.175 : 0.150);
         goal(cB3, gy - rB3 - mhT, gwT, ghT, 'FAN 2');
-        st.obstacles.push(solid(cB3 - mwT / 2, gy - rB3, mwT, rB3, 'riser', 0.5));
-        st.obstacles.push(solid(cB3 - mwT / 2, gy - rB3 - mhT, mwT, mhT, 'monitor', 0.45));
+        st.obstacles.push(solid(cB3 - mwA3 / 2, gy - rB3, mwA3, rB3, 'riser', 0.5));
+        st.obstacles.push(solid(cB3 - mwA3 / 2, gy - rB3 - mhT, mwA3, mhT, 'monitor', 0.45));
 
-        var rC3 = S * (POR ? 0.270 : 0.225);
-        goal(cC3, gy - rC3 - mhT, gwT, ghT, 'FAN 3');
-        st.obstacles.push(solid(cC3 - mwT / 2, gy - rC3, mwT, rC3, 'riser', 0.5));
-        st.obstacles.push(solid(cC3 - mwT / 2, gy - rC3 - mhT, mwT, mhT, 'monitor', 0.45));
+        /* FAN 3 : the lowest, straight on the floor at the far end */
+        goal(cC3, gy - mhT, gwT, ghT, 'FAN 3');
+        st.obstacles.push(solid(cC3 - mwA3 / 2, gy - mhT, mwA3, mhT, 'monitor', 0.45));
 
-        var m3T2 = ax + span3T * 0.640;
-        st.obstacles.push(solid(m3T2 - S * 0.007, gy - S * 0.160, S * 0.014, S * 0.160, 'mic', 0.42));
-        st.obstacles.push(decor(m3T2 - S * 0.03, gy - S * 0.160, S * 0.06, S * 0.03, 'michead'));
+        st.obstacles.push(decor(cC3 - mwT * 0.82, gy - S * 0.045, S * 0.026, S * 0.045, 'bottle'));
         st.obstacles.push(decor(ax + W * 0.03, gy - S * 0.012, S * 0.06, S * 0.012, 'cable'));
+        st.obstacles.push(decor(W * 0.52, gy - S * 0.014, S * 0.05, S * 0.014, 'pedal'));
 
       } else if (cfg.layout === 'tri4') {
         /* 3-4 : smoke columns and spotlights, a little wind */
@@ -1254,9 +1257,10 @@ var SFX = (function () {
     var goals = G.stage ? G.stage.goals : [];
     if (goals.length > 1) {
       var h = '';
-      for (var j = 0; j < goals.length; j++) {
-        h += '<span class="fan' + (goals[j].done ? ' done' : '') + '">'
-          + goals[j].label + (goals[j].done ? ' ✓' : '') + '</span>';
+      var order = goals.slice().sort(function (a, b) { return (a.x + a.w / 2) - (b.x + b.w / 2); });
+      for (var j = 0; j < order.length; j++) {
+        h += '<span class="fan' + (order[j].done ? ' done' : '') + '">'
+          + order[j].label + (order[j].done ? ' ✓' : '') + '</span>';
       }
       elFanRow.innerHTML = h;
       elFanRow.style.display = 'flex';
@@ -1576,6 +1580,39 @@ var SFX = (function () {
       g.shadowBlur = S2 * 0.03;
       g.fillStyle = 'rgba(160,245,255,0.9)';
       g.fillRect(x3 + w3 * 0.03, y3 + h3 * 0.02, w3 * 0.94, Math.max(1.5, h3 * 0.05));
+      g.restore();
+
+    } else if (o.kind === 'truss') {
+      /* a lighting / speaker truss column: dark rails with cross bracing */
+      var tx2 = o.x, ty2 = o.y, tw2 = o.w, th2 = o.h;
+      g.save();
+      var tg = g.createLinearGradient(tx2, 0, tx2 + tw2, 0);
+      tg.addColorStop(0, '#17121c');
+      tg.addColorStop(0.5, '#332b3c');
+      tg.addColorStop(1, '#141017');
+      g.fillStyle = tg;
+      g.fillRect(tx2, ty2, tw2, th2);
+      g.strokeStyle = 'rgba(196,206,232,0.30)';
+      g.lineWidth = Math.max(1, S2 * 0.0032);
+      var segT = Math.max(S2 * 0.055, th2 / 6);
+      for (var yb = ty2; yb < ty2 + th2 - 1; yb += segT) {
+        var yb2 = Math.min(ty2 + th2, yb + segT);
+        g.beginPath();
+        g.moveTo(tx2 + tw2 * 0.12, yb); g.lineTo(tx2 + tw2 * 0.88, yb2);
+        g.moveTo(tx2 + tw2 * 0.88, yb); g.lineTo(tx2 + tw2 * 0.12, yb2);
+        g.stroke();
+      }
+      g.strokeStyle = 'rgba(222,232,255,0.42)';
+      g.lineWidth = Math.max(1.4, S2 * 0.005);
+      g.beginPath();
+      g.moveTo(tx2 + tw2 * 0.10, ty2); g.lineTo(tx2 + tw2 * 0.10, ty2 + th2);
+      g.moveTo(tx2 + tw2 * 0.90, ty2); g.lineTo(tx2 + tw2 * 0.90, ty2 + th2);
+      g.stroke();
+      /* glowing cap on top */
+      g.shadowColor = 'rgba(120,230,255,0.9)';
+      g.shadowBlur = S2 * 0.03;
+      g.fillStyle = 'rgba(170,246,255,0.92)';
+      g.fillRect(tx2 - tw2 * 0.12, ty2 - Math.max(2, S2 * 0.008), tw2 * 1.24, Math.max(2.5, S2 * 0.010));
       g.restore();
 
     } else if (o.kind === 'skirt') {
@@ -2077,27 +2114,73 @@ var SFX = (function () {
     if (strength < 0.04) return;
     var dir = w > 0 ? 1 : -1;
     ctx.save();
-    ctx.globalAlpha = 0.40 + strength * 0.5;
+    ctx.globalAlpha = 0.30 + strength * 0.55;
     ctx.strokeStyle = 'rgba(160,240,255,0.85)';
     ctx.lineCap = 'round';
-    var y0 = env.floorY - S2 * 0.46, y1 = env.floorY - S2 * 0.08;
-    for (var i = 0; i < 7; i++) {
-      var yy = y0 + (y1 - y0) * (i / 6);
-      var ph = (G.t * (0.35 + strength * 0.5) + i * 0.31) % 1;
-      var xx = W * (0.28 + ph * 0.36);
-      var lenw = S2 * (0.04 + strength * 0.06);
-      ctx.lineWidth = Math.max(1.6, S2 * 0.005);
+    var y0 = env.floorY - S2 * 0.52, y1 = env.floorY - S2 * 0.06;
+    for (var i = 0; i < 8; i++) {
+      var yy = y0 + (y1 - y0) * (i / 7);
+      var ph = (G.t * (0.30 + strength * 0.55) + i * 0.29) % 1;
+      var xx = W * (0.24 + ph * 0.42);
+      var lenw = S2 * (0.05 + strength * 0.09);
+      ctx.lineWidth = Math.max(1.8, S2 * 0.006);
       ctx.beginPath();
       ctx.moveTo(xx, yy);
       ctx.lineTo(xx + lenw * dir, yy);
       ctx.stroke();
       ctx.beginPath();
       ctx.moveTo(xx + lenw * dir, yy);
-      ctx.lineTo(xx + lenw * dir - dir * S2 * 0.012, yy - S2 * 0.010);
+      ctx.lineTo(xx + lenw * dir - dir * S2 * 0.014, yy - S2 * 0.012);
       ctx.moveTo(xx + lenw * dir, yy);
-      ctx.lineTo(xx + lenw * dir - dir * S2 * 0.012, yy + S2 * 0.010);
+      ctx.lineTo(xx + lenw * dir - dir * S2 * 0.014, yy + S2 * 0.012);
       ctx.stroke();
     }
+    ctx.restore();
+  }
+
+  /* how hard the gust is blowing right now, spelled out at the top of the stage */
+  function drawWindBadge() {
+    var st = G.stage;
+    if (!st || !st.windAmp) return;
+    var env = G.env, S2 = env.S;
+    var strength = Math.min(1, Math.abs(G.wind) / st.windAmp);
+    var dir = G.wind >= 0 ? 1 : -1;
+    var pct = Math.round(strength * 100);
+    var cw = S2 * 0.42, ch = S2 * 0.108;
+    var cx = W * 0.5, cy = env.portrait ? H * 0.145 : H * 0.190;
+    ctx.save();
+    ctx.beginPath();
+    rr(ctx, cx - cw / 2, cy - ch / 2, cw, ch, ch / 2);
+    ctx.fillStyle = 'rgba(12,5,20,0.55)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(150,240,255,' + (0.20 + strength * 0.45) + ')';
+    ctx.lineWidth = Math.max(1, S2 * 0.004);
+    ctx.stroke();
+    ctx.font = '700 ' + (S2 * 0.029) + 'px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif';
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = 'rgba(190,238,255,0.78)';
+    ctx.fillText('바람', cx - cw * 0.41, cy + S2 * 0.002);
+    /* arrow: direction and length follow the gust */
+    var lenA = S2 * (0.030 + strength * 0.070);
+    var ax0 = cx - cw * 0.055;
+    ctx.strokeStyle = 'rgba(175,246,255,' + (0.50 + strength * 0.50) + ')';
+    ctx.lineCap = 'round';
+    ctx.lineWidth = Math.max(1.6, S2 * 0.0065);
+    ctx.shadowColor = 'rgba(120,230,255,0.8)';
+    ctx.shadowBlur = S2 * 0.03;
+    ctx.beginPath();
+    ctx.moveTo(ax0 - dir * lenA * 0.5, cy);
+    ctx.lineTo(ax0 + dir * lenA * 0.5, cy);
+    ctx.moveTo(ax0 + dir * lenA * 0.5, cy);
+    ctx.lineTo(ax0 + dir * lenA * 0.5 - dir * S2 * 0.024, cy - S2 * 0.019);
+    ctx.moveTo(ax0 + dir * lenA * 0.5, cy);
+    ctx.lineTo(ax0 + dir * lenA * 0.5 - dir * S2 * 0.024, cy + S2 * 0.019);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.textAlign = 'right';
+    ctx.fillStyle = 'rgba(200,242,255,' + (0.55 + strength * 0.40) + ')';
+    ctx.fillText(pct + '%', cx + cw * 0.43, cy + S2 * 0.002);
     ctx.restore();
   }
 
@@ -2284,8 +2367,8 @@ var SFX = (function () {
       '연기와 조명 사이, 두 관객 환호!',
       '마지막 앵콜, 두 관객 모두 환호!',
       '세 관객 모두 피크를 받았다!',
-      '앰프 라인을 넘어 셋 다 성공!',
-      '기둥 사이 세 팬 존 모두!',
+      '거대 앰프 스택을 넘어 셋 다 성공!',
+      '스피커 타워를 넘어 내려앉히기 성공!',
       '연기 사이로 세 관객 환호!',
       '마지막 무대, 세 관객 모두 환호!'
     ];
@@ -2314,8 +2397,8 @@ var SFX = (function () {
       '바람을 읽고 두 번 던져!',
       '마지막 한 명까지, 다시!',
       '세 팬 존을 하나씩 노려봐!',
-      '앰프 라인 위로 넘겨봐!',
-      '기둥 사이 틈을 하나씩!',
+      '앰프 스택 위 FAN 2를 노려봐!',
+      '타워를 넘겨 뒤쪽 팬 존에 내려앉혀 봐!',
       '바람을 읽고 세 번 던져!',
       '마지막 한 명까지, 다시!' 
     ];
@@ -2775,6 +2858,8 @@ var SFX = (function () {
     bot.addColorStop(1, 'rgba(0,0,0,0.45)');
     ctx.fillStyle = bot;
     ctx.fillRect(0, H - Sf(0.16), W, Sf(0.16));
+
+    drawWindBadge();
   }
 
   /* ---------------- loop ---------------- */
