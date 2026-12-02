@@ -386,14 +386,18 @@ var MODEL = (function () {
     var W = env.W, H = env.H, S = env.S, gy = env.floorY;
     /* portrait: a tall, narrow screen needs a smaller figure, so that the
        figure, the props and the goal keep the proportion they have in
-       landscape (0.42 of the short side = the figure's landscape size) */
+       landscape (0.42 of the short side = the figure's landscape size).
+       The figure is then pulled one more step down and left (0.315S high,
+       centred at 20% of the width) so the throw reads as a longer throw:
+       the empty width between the picking hand and the far fan zone grows
+       from 36% to 45~54% of the screen, close to the landscape gap. */
     var POR = !!env.portrait;
     /* the sprite: 667x760 png, picking hand at (0.3433, 0.8724) of the image */
     var SPR_ASPECT = 0.8776;
     var HAND_NX = 0.3433, HAND_NY = 0.8724;
-    var charH = Math.min(S * (POR ? 0.42 : 0.60), H * 0.42);
+    var charH = Math.min(S * (POR ? 0.315 : 0.60), H * 0.42);
     var charW = charH * SPR_ASPECT;
-    var charCx = Math.max(W * (POR ? 0.245 : 0.22), charW * 0.5 + S * 0.03);
+    var charCx = Math.max(W * (POR ? 0.20 : 0.22), charW * 0.5 + S * 0.03);
     var charBaseY = gy - H * 0.035;
     var ax = charCx - charW * 0.5 + HAND_NX * charW;
     var ay = charBaseY - charH + HAND_NY * charH - charH * 0.012;
