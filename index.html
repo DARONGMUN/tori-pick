@@ -2090,6 +2090,24 @@ var SFX = (function () {
 
   function drawPreview(vx, vy) {
     var st = G.stage;
+    /* the arc the pick would take with no wind — the gap against the live
+       dots is exactly how hard the gust is pushing right now */
+    if (st.windAmp && Math.abs(st.wind) > st.windAmp * 0.05) {
+      var keep = st.wind;
+      st.wind = 0;
+      var ghost = MODEL.previewPath(st, G.env, vx, vy);
+      st.wind = keep;
+      ctx.save();
+      for (var gi = 0; gi < ghost.length; gi++) {
+        var gp = ghost[gi];
+        var gt = gi / ghost.length;
+        ctx.fillStyle = 'rgba(255,206,150,' + ((1 - gt) * 0.26 + 0.05) + ')';
+        ctx.beginPath();
+        ctx.arc(gp.x, gp.y, Math.max(0.9, Sf(0.0042)) * (1 - gt * 0.45), 0, TAU);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
     var pts = MODEL.previewPath(st, G.env, vx, vy);
     ctx.save();
     for (var i = 0; i < pts.length; i++) {
