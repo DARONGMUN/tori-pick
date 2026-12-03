@@ -245,6 +245,16 @@
   .lbrow.me .rk::after{content:'·';margin-left:1px;color:#ff89c6}
   .lbempty{padding:15px 12px;text-align:center;font-size:11px;font-weight:700;color:#c9a2d8;opacity:.85;line-height:1.55;white-space:pre-line}
   .lbsub{margin-top:8px;font-size:9.5px;font-weight:700;color:#c9a2d8;opacity:.72;line-height:1.45}
+  .lbbadge{display:inline-flex;align-items:center;gap:5px;margin-top:7px;padding:4px 10px;border-radius:999px;
+    font-size:10px;font-weight:900;letter-spacing:.02em;color:#c9ffe9;
+    background:linear-gradient(90deg,rgba(60,220,160,.22),rgba(90,200,255,.16));
+    border:1px solid rgba(90,235,190,.42)}
+  .lbbadge i{font-style:normal;font-size:8.5px;opacity:.75;letter-spacing:.06em}
+  .lbstate{margin-top:7px;min-height:13px;font-size:9.5px;font-weight:800;color:#c9a2d8;opacity:.8}
+  .lbstate.live{color:#8ef0c4;opacity:.95}
+  .lbstate.off{color:#ffbf8a;opacity:.95}
+  .lbact{margin-top:9px;display:flex}
+  .lbact .lbtn{width:100%;font-size:12px;padding:9px}
   .lbwrap{display:none;margin-top:13px;padding-top:11px;border-top:1px solid rgba(255,255,255,.08)}
   .lbwrap.show{display:block}
   .lbh2{font-size:9.5px;letter-spacing:.22em;font-weight:900;color:#ff89c6;margin-bottom:2px}
@@ -363,7 +373,7 @@
         <div><b id="finStars">0</b><i>STARS</i></div>
       </div>
       <div class="lbwrap" id="doneLbWrap">
-        <div class="lbh2">🏆 LEADERBOARD</div>
+        <div class="lbh2">🏆 실시간 공유 순위표</div>
         <div class="lb" id="doneLb"></div>
         <div class="lbsub" id="doneLbNote"></div>
       </div>
@@ -434,8 +444,13 @@
     <div class="card wide">
       <div class="kicker">LEADERBOARD</div>
       <p class="ttl" style="font-size:26px">순위표</p>
+      <div class="lbbadge">🌐 실시간 공유 순위표 <i>SUPABASE</i></div>
       <p class="sub" id="lbSub">15개 무대를 모두 마친 플레이어의 기록</p>
       <div class="lb" id="lbBox"></div>
+      <div class="lbstate" id="lbState"></div>
+      <div class="lbact">
+        <button class="btn ghost lbtn" id="btnLbRefresh">↻ 새로고침</button>
+      </div>
       <div class="lbsub">닉네임별 최고 기록만 남아요 · 다시 쳐도 기록은 줄지 않아요</div>
       <button class="btn ghost" id="btnLbClose">닫기</button>
     </div>
@@ -1528,15 +1543,45 @@ var SFX = (function () {
   }
 
   /* ---- leaderboard ---- */
+  function lbStateText(msg, cls) {
+    var el = document.getElementById('lbState');
+    if (!el) return;
+    el.className = 'lbstate' + (cls ? ' ' + cls : '');
+    el.textContent = msg || '';
+  }
+  function lbSubText(rows) {
+    var el = document.getElementById('lbSub');
+    if (!el) return;
+    var n = rows ? rows.length : 0;
+    el.textContent = n
+      ? ('실시간 공유 순위표 · 15개 무대를 모두 마친 ' + n + '명의 기록')
+      : '15개 무대를 모두 마치면 여기에 이름이 올라가요';
+  }
+  function refreshLb() {
+    var b = document.getElementById('btnLbRefresh');
+    if (b) { b.disabled = true; b.textContent = '↻ 불러오는 중…'; }
+    lbStateText('서버에서 최신 순위를 가져오는 중이에요…');
+    return LB.refresh().then(function (rows) {
+      renderLb(document.getElementById('lbBox'), 12);
+      lbSubText(rows);
+      if (b) { b.disabled = false; b.textContent = '↻ 새로고침'; }
+      if (LB.status() === 'offline') {
+        lbStateText('⚠️ 서버에 연결하지 못해 이 기기에 저장된 기록을 보여줘요', 'off');
+      } else {
+        var d = new Date(LB.syncedAt() || Date.now());
+        var hh = d.getHours(), mm = d.getMinutes();
+        lbStateText('🌐 방금 서버에서 불러옴 · ' + (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm + ' 기준', 'live');
+      }
+      return rows;
+    });
+  }
   function openLb() {
     pauseFor();
     renderLb(document.getElementById('lbBox'), 12);
-    var n = LB.list().length;
-    document.getElementById('lbSub').textContent = n
-      ? ('15개 무대를 모두 마친 ' + n + '명의 기록')
-      : '15개 무대를 모두 마치면 여기에 이름이 올라가요';
+    lbSubText(LB.list());
     ov('ovLb', true);
     SFX.click();
+    refreshLb();
   }
   function closeLb() { ov('ovLb', false); resumeFor(); }
 
@@ -2688,53 +2733,173 @@ var SFX = (function () {
   function bankBonus(n) { return n <= 0 ? 0 : (n === 1 ? BANK_PTS_1 : BANK_PTS_2); }
   function bounceName(n) { return n === 1 ? 'BANK SHOT!' : 'DOUBLE BOUNCE!'; }
 
-  /* ---------------- leaderboard ----------------
-     Local, on-device table for the static GitHub Pages build.  Everything
-     goes through LB.list()/LB.submit() so a remote table (Supabase, etc.)
-     can replace these two functions without touching the screens. */
+  /* ---------------- leaderboard · 실시간 공유 순위표 (Supabase) ----------------
+     Rows live in Supabase (public.leaderboard) and every visitor reads the same
+     table. A local copy is kept so the board still shows something when the
+     network fails; any failure falls back to that copy with a note. Only the
+     Project URL and the publishable (anon) key live here — the secret /
+     service_role key must never be shipped to the browser. */
   var LB_KEY = 'angrypick.lb.v1';
+  var LB_PID_KEY = 'angrypick.pid.v1';
+  var LB_PENDING_KEY = 'angrypick.lbpending.v1';
+  var SB_URL = 'https://ekidphmglmeeewhurdck.supabase.co';
+  var SB_KEY = 'sb_publishable_wddH8giQS64WOzmkeT3dpg_aafmB_wW';
   var LB = (function () {
-    function read() {
+    var state = 'idle';                    /* idle | loading | live | offline */
+    var syncedAt = 0;
+
+    /* one stable id per browser, so a player keeps one row across nickname changes */
+    function myId() {
+      try {
+        var id = localStorage.getItem(LB_PID_KEY);
+        if (!id || !/^[A-Za-z0-9_-]{8,64}$/.test(id)) {
+          id = (window.crypto && crypto.randomUUID)
+            ? crypto.randomUUID()
+            : ('p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+          localStorage.setItem(LB_PID_KEY, id);
+        }
+        return id;
+      } catch (e) { return 'p-anonymous'; }
+    }
+    function num(v, cap) {
+      var n = (v | 0);
+      return Math.max(0, Math.min(cap, n));
+    }
+    /* one shape for both the server row and the cached row */
+    function norm(x) {
+      if (!x) return null;
+      var n = cleanName(x.n != null ? x.n : x.nickname);
+      if (!n) return null;
+      return {
+        pid: String(x.pid || x.player_id || ''),
+        n: n,
+        s: num(x.s != null ? x.s : x.score, 100000),
+        st: num(x.st != null ? x.st : x.stars, 45),
+        d: String(x.d || x.updated_at || '')
+      };
+    }
+    function sortRows(a) {
+      a.sort(function (x, y) { return (y.s - x.s) || (y.st - x.st) || String(x.d).localeCompare(String(y.d)); });
+      return a;
+    }
+    function readLocal() {
       try {
         var raw = localStorage.getItem(LB_KEY);
         var a = raw ? JSON.parse(raw) : [];
-        if (!Array.isArray(a)) return [];
-        return a.filter(function (x) { return x && typeof x.n === 'string' && typeof x.s === 'number'; })
-          .map(function (x) { return { n: cleanName(x.n), s: Math.max(0, x.s | 0), st: Math.max(0, Math.min(45, x.st | 0)), d: String(x.d || '') }; });
+        return Array.isArray(a) ? a.map(norm).filter(Boolean) : [];
       } catch (e) { return []; }
     }
-    function write(a) {
-      try { localStorage.setItem(LB_KEY, JSON.stringify(a.slice(0, 60))); } catch (e) { }
+    function writeLocal(a) {
+      try { localStorage.setItem(LB_KEY, JSON.stringify(sortRows(a).slice(0, 60))); } catch (e) { }
     }
-    function list() {
-      var a = read();
-      a.sort(function (x, y) {
-        return (y.s - x.s) || (y.st - x.st) || String(x.d).localeCompare(String(y.d));
-      });
+    /* a record never goes down: keep the higher score / stars, take the new name */
+    function upsert(a, row) {
+      for (var i = 0; i < a.length; i++) {
+        if (row.pid ? a[i].pid === row.pid : a[i].n === row.n) {
+          a[i].n = row.n;
+          if (row.pid) a[i].pid = row.pid;
+          if (row.s >= a[i].s) { a[i].s = row.s; a[i].d = row.d || a[i].d; }
+          a[i].st = Math.max(a[i].st, row.st);
+          return a;
+        }
+      }
+      a.push(row);
       return a;
     }
+    function headers(extra) {
+      var h = { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY };
+      for (var k in (extra || {})) h[k] = extra[k];
+      return h;
+    }
+    function rememberPending(row) {
+      try {
+        if (row) localStorage.setItem(LB_PENDING_KEY, JSON.stringify(row));
+        else localStorage.removeItem(LB_PENDING_KEY);
+      } catch (e) { }
+    }
+    function pendingRow() {
+      try {
+        var raw = localStorage.getItem(LB_PENDING_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+    function rpc(row) {
+      return fetch(SB_URL + '/rest/v1/rpc/submit_score', {
+        method: 'POST',
+        headers: headers({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({
+          p_player_id: row.pid, p_nickname: row.n, p_score: row.s, p_stars: row.st
+        })
+      }).then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return true;
+      });
+    }
+    function list() { return cache.slice(); }
     function submit(rec) {
-      var a = read();
       var name = cleanName(rec && rec.n);
       if (!name) return list();
-      var score = Math.max(0, (rec.s | 0));
-      var stars = Math.max(0, Math.min(45, (rec.st | 0)));
-      var cur = null;
-      for (var i = 0; i < a.length; i++) if (a[i].n === name) { cur = a[i]; break; }
-      if (!cur) {
-        a.push({ n: name, s: score, st: stars, d: new Date().toISOString() });
-      } else if (score > cur.s) {
-        cur.s = score; cur.st = stars; cur.d = new Date().toISOString();
-      }
-      write(a);
+      var row = {
+        pid: myId(), n: name,
+        s: num(rec.s, 100000), st: num(rec.st, 45),
+        d: new Date().toISOString()
+      };
+      writeLocal(upsert(readLocal(), row));
+      cache = sortRows(upsert(cache.slice(), row));
+      state = 'loading';
+      rpc(row).then(function () {
+        rememberPending(null); state = 'live'; syncedAt = Date.now();
+      }).catch(function () {
+        rememberPending(row); state = 'offline';
+      });
       return list();
     }
+    /* pull the live table; on any failure keep showing the local copy */
+    function refresh() {
+      state = 'loading';
+      var url = SB_URL + '/rest/v1/leaderboard'
+        + '?select=player_id,nickname,score,stars,updated_at'
+        + '&order=score.desc,stars.desc,updated_at.asc&limit=50';
+      return fetch(url, { headers: headers(), cache: 'no-store' })
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then(function (rows) {
+          var a = (rows || []).map(norm).filter(Boolean);
+          /* a record this device sent while offline stays until the server takes it */
+          var id = myId(), mine = null;
+          for (var i = 0; i < a.length; i++) if (a[i].pid === id) mine = a[i];
+          readLocal().forEach(function (loc) {
+            if (loc.pid === id && loc.s > 0 && (!mine || loc.s > mine.s)) a = upsert(a, loc);
+          });
+          cache = sortRows(a);
+          writeLocal(cache);
+          state = 'live'; syncedAt = Date.now();
+          var q = pendingRow();
+          if (q) rpc(q).then(function () { rememberPending(null); }).catch(function () { });
+          return cache.slice();
+        })
+        .catch(function () {
+          state = 'offline';
+          cache = sortRows(readLocal());
+          return cache.slice();
+        });
+    }
     function rankOf(name) {
-      var a = list();
-      for (var i = 0; i < a.length; i++) if (a[i].n === name) return i + 1;
+      var id = myId();
+      for (var i = 0; i < cache.length; i++) if (cache[i].pid && cache[i].pid === id) return i + 1;
+      var clean = cleanName(name);
+      for (var j = 0; j < cache.length; j++) if (cache[j].n === clean) return j + 1;
       return 0;
     }
-    return { list: list, submit: submit, rankOf: rankOf, key: LB_KEY };
+    var cache = sortRows(readLocal());
+    return {
+      list: list, submit: submit, refresh: refresh, rankOf: rankOf, me: myId,
+      status: function () { return state; },
+      syncedAt: function () { return syncedAt; },
+      key: LB_KEY
+    };
   })();
 
   function fmtDay(iso) {
@@ -2785,8 +2950,10 @@ var SFX = (function () {
       return;
     }
     var max = maxRows || 10;
+    var myPid = LB.me();
     var me = -1;
-    for (var i = 0; i < rows.length; i++) if (rows[i].n === G.saved.name) me = i;
+    for (var i = 0; i < rows.length; i++) if (rows[i].pid && rows[i].pid === myPid) me = i;
+    if (me < 0) for (var k = 0; k < rows.length; k++) if (rows[k].n === G.saved.name) { me = k; break; }
     var n = Math.min(max, rows.length);
     for (var j = 0; j < n; j++) box.appendChild(lbRowEl(rows[j], j + 1, j === me));
     if (me >= n) box.appendChild(lbRowEl(rows[me], me + 1, true));
@@ -3046,10 +3213,17 @@ var SFX = (function () {
     if (all && G.saved.name) {
       LB.submit({ n: G.saved.name, s: total, st: starCount() });
       renderLb(document.getElementById('doneLb'), 8);
-      var rk = LB.rankOf(G.saved.name);
       document.getElementById('doneLbNote').textContent =
-        G.saved.name + ' 님 기록 등록 완료 · 현재 ' + rk + '위 · 닉네임별 최고 기록';
+        G.saved.name + ' 님 기록을 실시간 순위표에 올리는 중…';
       wrap.classList.add('show');
+      LB.refresh().then(function () {
+        if (G.status !== 'done') return;
+        renderLb(document.getElementById('doneLb'), 8);
+        var rk = LB.rankOf(G.saved.name);
+        document.getElementById('doneLbNote').textContent =
+          (LB.status() === 'offline' ? '⚠️ 오프라인 · 이 기기에 저장된 기록' : '🌐 실시간 공유 순위표')
+          + ' · ' + (rk ? '현재 ' + rk + '위' : '기록 등록됨') + ' · 닉네임별 최고 기록';
+      });
     } else {
       wrap.classList.remove('show');
       if (!G.saved.name) setTimeout(function () { if (G.status === 'done') showNick(false); }, 400);
@@ -3265,6 +3439,7 @@ var SFX = (function () {
   document.getElementById('btnLbSel').addEventListener('click', openLb);
   document.getElementById('btnLbTitle').addEventListener('click', openLb);
   document.getElementById('btnLbDone').addEventListener('click', openLb);
+  document.getElementById('btnLbRefresh').addEventListener('click', function () { SFX.click(); refreshLb(); });
   document.getElementById('btnLbClose').addEventListener('click', function () { SFX.click(); closeLb(); });
 
   var soundBtn = document.getElementById('btnSound');
