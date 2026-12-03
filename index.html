@@ -194,6 +194,86 @@
       background:linear-gradient(180deg,rgba(52,16,66,.98),rgba(20,6,28,.98));
       border-color:rgba(255,110,190,.34)}
   }
+
+  /* ---------------- nickname · rules · leaderboard ---------------- */
+  .nickin{
+    width:100%;margin-top:14px;padding:13px 14px;border-radius:13px;
+    border:1px solid rgba(255,110,190,.34);background:rgba(10,3,16,.72);color:#fff;
+    font-family:inherit;font-size:17px;font-weight:800;text-align:center;letter-spacing:-.01em;
+    outline:none;-webkit-user-select:text;user-select:text;touch-action:auto;
+    transition:border-color .2s,box-shadow .2s;
+  }
+  .nickin::placeholder{color:#b98cc9;font-weight:700;font-size:13.5px}
+  .nickin:focus{border-color:#ffb3da;box-shadow:0 0 0 3px rgba(255,110,190,.18)}
+  .nickerr{margin-top:7px;min-height:14px;font-size:11px;font-weight:800;color:#ff9b9b}
+  .nickhint{margin-top:5px;font-size:10.5px;font-weight:700;color:#c9a2d8;opacity:.8;line-height:1.4}
+  .trow{display:flex;gap:6px;margin-top:9px}
+  .tlink{
+    flex:1;padding:9px 4px;border-radius:11px;border:1px solid rgba(255,110,190,.26);
+    background:rgba(255,255,255,.05);color:#ffd9ee;font-family:inherit;font-size:11.5px;font-weight:800;
+    cursor:pointer;transition:transform .12s ease,background .2s;
+  }
+  .tlink:active{transform:scale(.96);background:rgba(255,110,190,.16)}
+  .rules{display:flex;flex-direction:column;gap:6px;margin:12px 0 2px;text-align:left}
+  .rules .rrow{
+    display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:11px;
+    background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.06);
+  }
+  .rules .rrow .ic{flex:0 0 18px;font-size:13px;line-height:1.35;text-align:center}
+  .rules .rrow .tx{font-size:11.5px;line-height:1.48;font-weight:700;color:#f0dcf6;letter-spacing:-.01em}
+  .rules .rrow .tx b{color:#ffe0a0;font-weight:900}
+  .rules .rrow .tx em{font-style:normal;color:#8fe8ff;font-weight:900}
+  .rules .rrow.hl{background:linear-gradient(180deg,rgba(255,186,84,.16),rgba(255,120,60,.06));border-color:rgba(255,196,96,.32)}
+  .rules .rrow.hl .tx{color:#fff4dc}
+  .rules .rrow.key{background:linear-gradient(180deg,rgba(120,240,255,.13),rgba(120,220,255,.04));border-color:rgba(120,230,255,.3)}
+  .ptchip{display:inline-block;padding:1px 6px;border-radius:7px;background:rgba(255,205,95,.18);
+    color:#ffdb8a;font-weight:900;font-size:10.5px;margin:0 1px;white-space:nowrap}
+  .rulesWho{margin-top:9px;font-size:9.5px;font-weight:800;letter-spacing:.06em;color:#c9a2d8;opacity:.75}
+  .lb{margin-top:12px;border-radius:13px;overflow:hidden;border:1px solid rgba(255,110,190,.2);background:rgba(8,2,14,.5)}
+  .lbh,.lbrow{display:grid;grid-template-columns:32px minmax(0,1fr) 72px 52px 42px;align-items:center;gap:4px;padding:6px 9px}
+  .lbh{font-size:8.5px;letter-spacing:.1em;font-weight:900;color:#ff9ed0;background:rgba(255,110,190,.10)}
+  .lbh span{white-space:nowrap;text-align:left}
+  .lbrow{font-size:11.5px;font-weight:800;color:#f0dcf6;border-top:1px solid rgba(255,255,255,.05)}
+  .lbrow .rk{font-size:11px;font-weight:900;color:#ffd257;text-align:center}
+  .lbrow .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+  .lbrow .sc{text-align:right;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .lbrow .stc{text-align:right;color:#ffd257;font-size:9.5px;letter-spacing:-.1em}
+  .lbrow .dt{text-align:right;font-size:9.5px;color:#c9a2d8;font-weight:700}
+  .lbrow.me{background:linear-gradient(90deg,rgba(255,110,190,.26),rgba(255,186,84,.12));
+    box-shadow:inset 0 0 0 1px rgba(255,150,210,.38)}
+  .lbrow.me .nm{color:#fff}
+  .lbrow.me .rk::after{content:'·';margin-left:1px;color:#ff89c6}
+  .lbempty{padding:15px 12px;text-align:center;font-size:11px;font-weight:700;color:#c9a2d8;opacity:.85;line-height:1.55;white-space:pre-line}
+  .lbsub{margin-top:8px;font-size:9.5px;font-weight:700;color:#c9a2d8;opacity:.72;line-height:1.45}
+  .lbwrap{display:none;margin-top:13px;padding-top:11px;border-top:1px solid rgba(255,255,255,.08)}
+  .lbwrap.show{display:block}
+  .lbh2{font-size:9.5px;letter-spacing:.22em;font-weight:900;color:#ff89c6;margin-bottom:2px}
+  .ptsub{margin-top:1px;font-size:10px;font-weight:800;color:#c9a2d8;opacity:.85}
+  .ptbest{margin-top:5px;font-size:10.5px;font-weight:900;color:#ffb3da;opacity:.8}
+  .ptbest.new{color:#2a1500;background:linear-gradient(180deg,#ffe6ae,#ffb545);
+    display:inline-block;padding:3px 9px;border-radius:9px;opacity:1;box-shadow:0 0 16px rgba(255,180,80,.45)}
+  .selrow{display:flex;gap:7px}
+  .selrow .btn{flex:1}
+  @media (max-width:430px){
+    .ibtn{width:35px;height:35px;border-radius:11px;font-size:14.5px}
+    .hdbtns{gap:5px}
+    .lbh,.lbrow{grid-template-columns:28px minmax(0,1fr) 64px 46px 38px}
+  }
+  @media (max-height:560px){
+    .rules{gap:4px;margin:8px 0 0}
+    .rules .rrow{padding:5px 8px;border-radius:9px}
+    .rules .rrow .tx{font-size:10.5px;line-height:1.38}
+    .rules .rrow .ic{flex:0 0 15px;font-size:11px}
+    .nickin{margin-top:9px;padding:9px 10px;font-size:15px;border-radius:10px}
+    .nickhint{display:none}
+    .trow{margin-top:7px}
+    .tlink{padding:7px 3px;font-size:10.5px}
+    .lb{margin-top:8px}
+    .lbh,.lbrow{padding:4px 7px;font-size:10.5px}
+    .lbh{font-size:8px}
+    .lbh2{margin-bottom:0}
+    .rulesWho{display:none}
+  }
 </style>
 </head>
 <body>
@@ -208,6 +288,7 @@
         <div class="score"><b id="scoreVal">0</b><i>PT</i></div>
         <div class="hdbtns">
           <button class="ibtn" id="btnSelect" aria-label="무대 선택">▦</button>
+          <button class="ibtn" id="btnLb" aria-label="순위표">🏆</button>
           <button class="ibtn" id="btnSound" aria-label="소리 켜기/끄기">♪</button>
           <button class="ibtn" id="btnRetry" aria-label="다시 하기">↺</button>
         </div>
@@ -222,7 +303,7 @@
     </div>
   </div>
 
-  <div class="ov show" id="ovTitle">
+  <div class="ov" id="ovTitle">
     <div class="card">
       <div class="kicker">AFTER SHOW · PICK THROW</div>
       <h1>ToRi's <span>Pick!</span></h1>
@@ -234,6 +315,12 @@
       </div>
       <button class="btn" id="btnStart">무대 오르기</button>
       <button class="btn ghost" id="btnSel">무대 선택 · 진행 상황</button>
+      <div class="trow">
+        <button class="tlink" id="btnLbTitle">🏆 순위표</button>
+        <button class="tlink" id="btnRulesTitle">📜 규칙</button>
+        <button class="tlink" id="btnNickTitle">🏷 닉네임</button>
+      </div>
+      <div class="prog" id="titleWho"></div>
       <div class="prog" id="titleProg">클리어 0 / 15 · ★ 0 / 45</div>
       <div class="credit">다롱 님의 그림으로 만든 게임</div>
     </div>
@@ -250,6 +337,8 @@
       </div>
       <p class="sub" id="clearMsg">관객이 피크를 받았다!</p>
       <div class="pt"><span id="clearPt">0</span><small>PT</small></div>
+      <div class="ptsub" id="clearSub">이번 라운드</div>
+      <div class="ptbest" id="clearBest"></div>
       <button class="btn" id="btnNext">다음 무대</button>
       <button class="btn ghost" id="btnSel2">무대 선택</button>
     </div>
@@ -273,7 +362,13 @@
         <div><b id="finScore">0</b><i>SCORE</i></div>
         <div><b id="finStars">0</b><i>STARS</i></div>
       </div>
+      <div class="lbwrap" id="doneLbWrap">
+        <div class="lbh2">🏆 LEADERBOARD</div>
+        <div class="lb" id="doneLb"></div>
+        <div class="lbsub" id="doneLbNote"></div>
+      </div>
       <button class="btn" id="btnAgain">처음부터</button>
+      <button class="btn ghost" id="btnLbDone">🏆 순위표 전체 보기</button>
       <button class="btn ghost" id="btnSel3">무대 선택</button>
     </div>
   </div>
@@ -295,7 +390,53 @@
         <div class="selh"><b>STAGE 3</b><span id="lockMsg3">STAGE 2의 5단계를 모두 클리어하면 해금</span></div>
         <div class="lvs" id="lvs3"></div>
       </div>
+      <div class="selrow">
+        <button class="btn ghost" id="btnRulesSel">📜 게임 규칙</button>
+        <button class="btn ghost" id="btnNickSel">🏷 닉네임</button>
+      </div>
       <button class="btn ghost" id="btnSelClose">닫기</button>
+    </div>
+  </div>
+
+  <div class="ov" id="ovNick">
+    <div class="card">
+      <div class="kicker">WELCOME TO THE SHOW</div>
+      <p class="ttl" style="font-size:27px">닉네임 정하기</p>
+      <p class="sub">순위표에 올라갈 이름이야.<br>1~12자면 충분해!</p>
+      <input id="nickIn" class="nickin" type="text" maxlength="12" placeholder="예: 토리팬1호"
+             autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" />
+      <div class="nickerr" id="nickErr"></div>
+      <div class="nickhint" id="nickWho"></div>
+      <div class="nickhint">나중에 상단 ▦ 메뉴에서 바꿀 수 있어. 이름을 바꾸면 순위표에는 새 이름으로 올라가.</div>
+      <button class="btn" id="btnNickNext">다음</button>
+    </div>
+  </div>
+
+  <div class="ov" id="ovRules">
+    <div class="card">
+      <div class="kicker">HOW TO PLAY</div>
+      <p class="ttl" style="font-size:26px">게임 규칙</p>
+      <div class="rules">
+        <div class="rrow key"><span class="ic">🎯</span><span class="tx">피크를 <b>뒤로 당겼다 놓기</b>. 점선 궤적을 보고 힘을 정해.</span></div>
+        <div class="rrow"><span class="ic">🎟</span><span class="tx">팬 존에 꽂히면 관객 한 명당 <b>+400 PT</b></span></div>
+        <div class="rrow"><span class="ic">🏁</span><span class="tx">무대 클리어 보너스 <b>+600 PT</b> · 남은 피크 하나당 <b>+500 PT</b></span></div>
+        <div class="rrow hl"><span class="ic">🧱</span><span class="tx">벽·바닥·앰프·스탠드·트러스에 <b>1번 튕겨</b> 넣으면 <span class="ptchip">BANK SHOT +150 PT</span><br><b>2번 이상 튕겨</b> 넣으면 <span class="ptchip">DOUBLE BOUNCE +300 PT</span></span></div>
+        <div class="rrow"><span class="ic">↺</span><span class="tx"><b>다시하기·새로고침</b>하면 그 라운드에서 얻은 점수는 사라져. 점수는 <em>스테이지별 최고 기록</em>만 남고, 총점은 15개 최고 기록의 합계야.</span></div>
+        <div class="rrow"><span class="ic">🏆</span><span class="tx">15개 무대를 모두 마치면 <b>순위표</b>에 내 이름이 올라가!</span></div>
+      </div>
+      <div class="rulesWho" id="rulesWho"></div>
+      <button class="btn" id="btnRulesOk">확인</button>
+    </div>
+  </div>
+
+  <div class="ov" id="ovLb">
+    <div class="card wide">
+      <div class="kicker">LEADERBOARD</div>
+      <p class="ttl" style="font-size:26px">순위표</p>
+      <p class="sub" id="lbSub">15개 무대를 모두 마친 플레이어의 기록</p>
+      <div class="lb" id="lbBox"></div>
+      <div class="lbsub">닉네임별 최고 기록만 남아요 · 다시 쳐도 기록은 줄지 않아요</div>
+      <button class="btn ghost" id="btnLbClose">닫기</button>
     </div>
   </div>
 </div>
@@ -855,7 +996,9 @@ var MODEL = (function () {
               e.bounce = { x: p.x - c.nx * p.r, y: p.y - c.ny * p.r, nx: c.nx, ny: c.ny, kind: rc.kind, speed: sp };
             }
           }
-          p.bounces++;
+          /* a bank shot counts a real hit only — a pick resting against an
+             amp or a monitor must not pile up bounces */
+          if (sp > 55) p.bounces++;
           if (sp < 26) p.restT += h; else p.restT = 0;
         }
       }
@@ -869,14 +1012,21 @@ var MODEL = (function () {
           p.vx *= 0.90;
           p.spin = p.spin * 0.6 + p.vx * 0.012;
           if (spf > 90) e.bounce = { x: p.x, y: env.floorY, nx: 0, ny: -1, kind: 'floor', speed: spf };
+          if (spf > 150) p.bounces++;
           p.restT += (spf < 45 ? h : 0);
         } else if (Math.abs(p.vx) < 26) {
           p.restT += h;
         }
       }
       /* walls */
-      if (p.x - p.r < 0) { p.x = p.r; if (p.vx < 0) { p.vx = -p.vx * 0.45; } }
-      if (p.x + p.r > env.W) { p.x = env.W - p.r; if (p.vx > 0) { p.vx = -p.vx * 0.45; } }
+      if (p.x - p.r < 0) {
+        p.x = p.r;
+        if (p.vx < 0) { if (-p.vx > 150) p.bounces++; p.vx = -p.vx * 0.45; }
+      }
+      if (p.x + p.r > env.W) {
+        p.x = env.W - p.r;
+        if (p.vx > 0) { if (p.vx > 150) p.bounces++; p.vx = -p.vx * 0.45; }
+      }
 
       /* goals — a level can hold several fan zones */
       for (var gi = 0; gi < st.goals.length; gi++) {
@@ -1110,6 +1260,14 @@ var SFX = (function () {
       var arp = [440, 554.37, 659.25, 880];
       for (var i = 0; i < arp.length; i++) tone(arp[i], t + 0.3 + i * 0.09, 0.6, 0.045, 'triangle');
     },
+    bank: function () {
+      if (!ensure()) return;
+      var t = ac.currentTime + 0.01;
+      tone(1046.5, t, 0.18, 0.10, 'triangle');
+      tone(1567.98, t + 0.07, 0.22, 0.09, 'triangle');
+      tone(2093.0, t + 0.14, 0.30, 0.06, 'sine');
+      noiseHit(t, 0.10, 2600, 1.4, 0.08, 'bandpass');
+    },
     stretch: function () {
       if (!ensure()) return;
       noiseHit(ac.currentTime, 0.07, 700, 2.0, 0.04, 'bandpass');
@@ -1163,8 +1321,10 @@ var SFX = (function () {
 
   var G = {
     env: null, stage: null, stageIndex: 0,
-    score: 0, shownScore: 0,
-    status: 'title',
+    /* roundScore = points earned in the attempt being played right now; it is
+       settled into the stage's best record only when the stage is cleared */
+    roundScore: 0, roundBank: 0, roundBankCount: 0, shownScore: 0,
+    status: 'title', resumeStatus: 'aim', rulesReturn: 'pause', nickFirst: false,
     picksLeft: 3,
     pick: null,
     drag: null,
@@ -1172,13 +1332,14 @@ var SFX = (function () {
     shake: 0,
     recoil: 0,
     release: null,
-    particles: [], confetti: [],
+    particles: [], confetti: [], floats: [],
     trail: [],
     wind: 0,
     hintOn: false,
     firstShot: true,
     starsByStage: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    saved: null, lastPts: 0, lastStars: 3, newlyUnlocked2: false, newlyUnlocked3: false,
+    saved: null, lastPts: 0, lastBest: 0, lastBank: 0, lastNewBest: false,
+    lastStars: 3, newlyUnlocked2: false, newlyUnlocked3: false,
     last: 0
   };
 
@@ -1210,14 +1371,19 @@ var SFX = (function () {
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     G.env = MODEL.makeEnv(W, H);
     S = G.env.S;
-    loadStage(G.stageIndex);
+    /* rotating the phone must not throw away the round's points */
+    loadStage(G.stageIndex, true);
   }
 
   /* ---------------- stage ---------------- */
-  function loadStage(i) {
+  function loadStage(i, keepRound) {
     i = Math.max(0, Math.min(14, i));
     if (!levelOpen(i)) i = highestOpen();
     G.stageIndex = i;
+    if (!keepRound) {
+      /* a new attempt (fresh stage, ↺ retry, level pick, reload) starts from 0 */
+      G.roundScore = 0; G.roundBank = 0; G.roundBankCount = 0;
+    }
     G.stage = MODEL.buildStage(i, G.env);
     G.picksLeft = G.stage.picksLeft;
     G.pick = MODEL.makePick(G.env, G.stage);
@@ -1226,6 +1392,7 @@ var SFX = (function () {
     G.trail = [];
     G.particles = [];
     G.confetti = [];
+    G.floats = [];
     G.recoil = 0;
     G.release = null;
     G.status = 'aim';
@@ -1286,9 +1453,91 @@ var SFX = (function () {
     if (!el) return;
     el.classList.toggle('show', !!on);
   }
-  function hideAll() {
-    ['ovTitle', 'ovClear', 'ovFail', 'ovDone', 'ovSelect'].forEach(function (k) { ov(k, false); });
+  var OV_IDS = ['ovTitle', 'ovClear', 'ovFail', 'ovDone', 'ovSelect', 'ovNick', 'ovRules', 'ovLb'];
+  function hideAll() { OV_IDS.forEach(function (k) { ov(k, false); }); }
+  function anyOvOpen() {
+    for (var i = 0; i < OV_IDS.length; i++) {
+      var el = document.getElementById(OV_IDS[i]);
+      if (el && el.classList.contains('show')) return true;
+    }
+    return false;
   }
+  /* an overlay pauses the game and hands the previous state back on close */
+  function pauseFor() {
+    if (G.status !== 'paused' && G.status !== 'onboard') G.resumeStatus = G.status;
+    G.status = 'paused';
+  }
+  function resumeFor() {
+    if (G.status === 'paused' && !anyOvOpen()) G.status = G.resumeStatus || 'aim';
+  }
+  function showTitle() {
+    G.status = 'title';
+    G.resumeStatus = 'aim';
+    updateTitle();
+    ov('ovTitle', true);
+  }
+
+  /* ---- 1. nickname ---- */
+  function showNick(first) {
+    G.nickFirst = !!first;
+    if (first) G.status = 'onboard'; else pauseFor();
+    var inp = document.getElementById('nickIn');
+    inp.value = G.saved.name || '';
+    document.getElementById('nickErr').textContent = '';
+    document.getElementById('nickWho').textContent =
+      (!first && G.saved.name) ? ('지금 이름 · ' + G.saved.name) : '';
+    document.getElementById('btnNickNext').textContent = first ? '다음' : '저장';
+    ov('ovNick', true);
+    setTimeout(function () {
+      try { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } catch (e) { }
+    }, 430);
+  }
+  function submitNick() {
+    var v = cleanName(document.getElementById('nickIn').value);
+    if (!v) {
+      document.getElementById('nickErr').textContent = '닉네임을 1자 이상 적어 주세요';
+      return;
+    }
+    document.getElementById('nickErr').textContent = '';
+    G.saved.name = v;
+    saveProgress();
+    try { document.getElementById('nickIn').blur(); } catch (e) { }
+    ov('ovNick', false);
+    updateTitle();
+    SFX.click();
+    if (G.nickFirst) { G.nickFirst = false; openRules('first'); return; }
+    resumeFor();
+  }
+
+  /* ---- 2. rules ---- */
+  function openRules(ret) {
+    G.rulesReturn = ret || 'pause';
+    if (ret === 'first') G.status = 'onboard';
+    else if (ret === 'pause') pauseFor();
+    document.getElementById('rulesWho').textContent = G.saved.name ? ('플레이어 · ' + G.saved.name) : '';
+    ov('ovRules', true);
+    SFX.click();
+  }
+  function closeRules() {
+    ov('ovRules', false);
+    if (G.saved.name) { G.saved.rulesSeen = true; saveProgress(); }
+    if (G.rulesReturn === 'first') { showTitle(); return; }
+    if (G.rulesReturn === 'title') return;
+    resumeFor();
+  }
+
+  /* ---- leaderboard ---- */
+  function openLb() {
+    pauseFor();
+    renderLb(document.getElementById('lbBox'), 12);
+    var n = LB.list().length;
+    document.getElementById('lbSub').textContent = n
+      ? ('15개 무대를 모두 마친 ' + n + '명의 기록')
+      : '15개 무대를 모두 마치면 여기에 이름이 올라가요';
+    ov('ovLb', true);
+    SFX.click();
+  }
+  function closeLb() { ov('ovLb', false); resumeFor(); }
 
   /* ---------------- background ---------------- */
   function renderBackground() {
@@ -2285,6 +2534,52 @@ var SFX = (function () {
     ctx.restore();
   }
 
+  /* ---------------- floating bonus text ---------------- */
+  function addFloat(x, y, big, small) {
+    G.floats.push({ x: x, y: y, big: big, small: small, age: 0, life: 1.25 });
+  }
+  function updateFloats(dt) {
+    for (var i = G.floats.length - 1; i >= 0; i--) {
+      G.floats[i].age += dt;
+      if (G.floats[i].age >= G.floats[i].life) G.floats.splice(i, 1);
+    }
+  }
+  function drawFloats() {
+    var F = '-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif';
+    for (var i = 0; i < G.floats.length; i++) {
+      var f = G.floats[i];
+      var p = f.age / f.life;
+      var a = p < 0.10 ? p / 0.10 : (p > 0.70 ? Math.max(0, (1 - p) / 0.30) : 1);
+      var pop = p < 0.16 ? 0.55 + 0.45 * (p / 0.16) : 1 + 0.03 * Math.sin(p * 9);
+      var y = f.y - p * Sf(0.15);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.translate(f.x, y);
+      ctx.scale(pop, pop);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '900 ' + Math.round(Sf(0.05)) + 'px ' + F;
+      ctx.lineWidth = Math.max(3, Sf(0.011));
+      ctx.strokeStyle = 'rgba(46,6,24,.90)';
+      ctx.strokeText(f.big, 0, 0);
+      var gr = ctx.createLinearGradient(0, -Sf(0.03), 0, Sf(0.03));
+      gr.addColorStop(0, '#ffffff');
+      gr.addColorStop(0.5, '#ffe27a');
+      gr.addColorStop(1, '#ff9b3d');
+      ctx.fillStyle = gr;
+      ctx.shadowColor = 'rgba(255,170,60,.9)';
+      ctx.shadowBlur = Sf(0.05);
+      ctx.fillText(f.big, 0, 0);
+      ctx.shadowBlur = 0;
+      ctx.font = '900 ' + Math.round(Sf(0.038)) + 'px ' + F;
+      ctx.lineWidth = Math.max(2, Sf(0.008));
+      ctx.strokeText(f.small, 0, Sf(0.048));
+      ctx.fillStyle = '#fff3c9';
+      ctx.fillText(f.small, 0, Sf(0.048));
+      ctx.restore();
+    }
+  }
+
   /* ---------------- flow ---------------- */
   function launch() {
     var env = G.env, d = G.drag;
@@ -2321,9 +2616,29 @@ var SFX = (function () {
     showHint(false);
   }
 
-  /* ---------------- progress (localStorage) ---------------- */
+  /* ---------------- player name ---------------- */
+  var NICK_MAX = 12;
+  function cleanName(v) {
+    return String(v == null ? '' : v)
+      .replace(/[\u0000-\u001f\u007f<>]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, NICK_MAX);
+  }
+
+  /* ---------------- progress (localStorage) ----------------
+     key stays 'angrypick.v3' so the stars and last stage already saved by
+     earlier versions keep working; v4 adds best[] (per-stage record), name
+     and rulesSeen.  A v3 save simply loads with best[] empty. */
   var SAVE_KEY = 'angrypick.v3';
-  function blankSave() { return { stars: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], last: 0 }; }
+  function blankSave() {
+    return {
+      v: 4,
+      stars: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      best: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      last: 0, name: '', rulesSeen: false
+    };
+  }
   function loadSave() {
     try {
       var raw = localStorage.getItem(SAVE_KEY);
@@ -2333,14 +2648,147 @@ var SFX = (function () {
       if (o && o.stars && o.stars.length) {
         for (var i = 0; i < 15; i++) s.stars[i] = Math.max(0, Math.min(3, o.stars[i] | 0));
       }
+      if (o && o.best && o.best.length) {
+        for (var b = 0; b < 15; b++) s.best[b] = Math.max(0, o.best[b] | 0);
+      }
       if (o && typeof o.last === 'number') s.last = Math.max(0, Math.min(14, o.last | 0));
+      if (o && typeof o.name === 'string') s.name = cleanName(o.name);
+      s.rulesSeen = !!(o && o.rulesSeen);
       return s;
     } catch (e) { return blankSave(); }
   }
   function saveProgress() {
     try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 3, stars: G.saved.stars, last: G.stageIndex }));
+      localStorage.setItem(SAVE_KEY, JSON.stringify({
+        v: 4, stars: G.saved.stars, best: G.saved.best, last: G.stageIndex,
+        name: G.saved.name || '', rulesSeen: !!G.saved.rulesSeen
+      }));
     } catch (e) { }
+  }
+
+  /* ---------------- score ----------------
+     total = the sum of the 15 stage records.
+     During a round the stage being played counts at whichever is higher,
+     its record or the current round, so a replay never lowers the total
+     and a retry/reload (roundScore -> 0) always drops back to the record. */
+  function totalScore() {
+    var t = 0;
+    for (var i = 0; i < 15; i++) t += (G.saved.best[i] || 0);
+    return t;
+  }
+  function liveScore() {
+    if (!G.stage) return totalScore();
+    var t = 0;
+    for (var i = 0; i < 15; i++) if (i !== G.stageIndex) t += (G.saved.best[i] || 0);
+    return t + Math.max(G.saved.best[G.stageIndex] || 0, G.roundScore);
+  }
+  /* bank-shot bonus: one bounce +150, two or more +300 */
+  var BANK_PTS_1 = 150, BANK_PTS_2 = 300;
+  function bankBonus(n) { return n <= 0 ? 0 : (n === 1 ? BANK_PTS_1 : BANK_PTS_2); }
+  function bounceName(n) { return n === 1 ? 'BANK SHOT!' : 'DOUBLE BOUNCE!'; }
+
+  /* ---------------- leaderboard ----------------
+     Local, on-device table for the static GitHub Pages build.  Everything
+     goes through LB.list()/LB.submit() so a remote table (Supabase, etc.)
+     can replace these two functions without touching the screens. */
+  var LB_KEY = 'angrypick.lb.v1';
+  var LB = (function () {
+    function read() {
+      try {
+        var raw = localStorage.getItem(LB_KEY);
+        var a = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(a)) return [];
+        return a.filter(function (x) { return x && typeof x.n === 'string' && typeof x.s === 'number'; })
+          .map(function (x) { return { n: cleanName(x.n), s: Math.max(0, x.s | 0), st: Math.max(0, Math.min(45, x.st | 0)), d: String(x.d || '') }; });
+      } catch (e) { return []; }
+    }
+    function write(a) {
+      try { localStorage.setItem(LB_KEY, JSON.stringify(a.slice(0, 60))); } catch (e) { }
+    }
+    function list() {
+      var a = read();
+      a.sort(function (x, y) {
+        return (y.s - x.s) || (y.st - x.st) || String(x.d).localeCompare(String(y.d));
+      });
+      return a;
+    }
+    function submit(rec) {
+      var a = read();
+      var name = cleanName(rec && rec.n);
+      if (!name) return list();
+      var score = Math.max(0, (rec.s | 0));
+      var stars = Math.max(0, Math.min(45, (rec.st | 0)));
+      var cur = null;
+      for (var i = 0; i < a.length; i++) if (a[i].n === name) { cur = a[i]; break; }
+      if (!cur) {
+        a.push({ n: name, s: score, st: stars, d: new Date().toISOString() });
+      } else if (score > cur.s) {
+        cur.s = score; cur.st = stars; cur.d = new Date().toISOString();
+      }
+      write(a);
+      return list();
+    }
+    function rankOf(name) {
+      var a = list();
+      for (var i = 0; i < a.length; i++) if (a[i].n === name) return i + 1;
+      return 0;
+    }
+    return { list: list, submit: submit, rankOf: rankOf, key: LB_KEY };
+  })();
+
+  function fmtDay(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    var m = d.getMonth() + 1, dd = d.getDate();
+    return m + '.' + (dd < 10 ? '0' : '') + dd;
+  }
+  function lbRowEl(r, rank, isMe) {
+    var row = document.createElement('div');
+    row.className = 'lbrow' + (isMe ? ' me' : '');
+    var rk = document.createElement('span');
+    rk.className = 'rk';
+    rk.textContent = rank <= 3 ? ['🥇', '🥈', '🥉'][rank - 1] : String(rank);
+    var nm = document.createElement('span');
+    nm.className = 'nm';
+    nm.textContent = r.n;
+    var sc = document.createElement('span');
+    sc.className = 'sc';
+    sc.textContent = (r.s || 0).toLocaleString('en-US');
+    var st = document.createElement('span');
+    st.className = 'stc';
+    st.textContent = String(r.st || 0);
+    var dt = document.createElement('span');
+    dt.className = 'dt';
+    dt.textContent = fmtDay(r.d);
+    row.appendChild(rk); row.appendChild(nm); row.appendChild(sc); row.appendChild(st); row.appendChild(dt);
+    return row;
+  }
+  function renderLb(box, maxRows) {
+    if (!box) return;
+    box.innerHTML = '';
+    var head = document.createElement('div');
+    head.className = 'lbh';
+    ['#', '닉네임', 'PT', '별', '날짜'].forEach(function (t, i) {
+      var sp = document.createElement('span');
+      if (i >= 2) sp.style.textAlign = 'right';
+      sp.textContent = t;
+      head.appendChild(sp);
+    });
+    box.appendChild(head);
+    var rows = LB.list();
+    if (!rows.length) {
+      var em = document.createElement('div');
+      em.className = 'lbempty';
+      em.textContent = '아직 기록이 없어요.\n15개 무대를 모두 마치면 첫 번째 이름이 올라가요!';
+      box.appendChild(em);
+      return;
+    }
+    var max = maxRows || 10;
+    var me = -1;
+    for (var i = 0; i < rows.length; i++) if (rows[i].n === G.saved.name) me = i;
+    var n = Math.min(max, rows.length);
+    for (var j = 0; j < n; j++) box.appendChild(lbRowEl(rows[j], j + 1, j === me));
+    if (me >= n) box.appendChild(lbRowEl(rows[me], me + 1, true));
   }
   function clearedCount() {
     var n = 0;
@@ -2433,13 +2881,27 @@ var SFX = (function () {
     if (!gl || gl.done) return;
     gl.done = true;
     G.picksLeft = Math.max(0, G.picksLeft - 1);
-    G.score += 400;
+    var bo = (G.pick && G.pick.bounces) || 0;
+    var bank = bankBonus(bo);
+    G.roundScore += 400 + bank;
+    G.roundBank += bank;
     G.shake = Sf(0.010);
     spark(G.pick.x, G.pick.y, 24, '180,250,255', Sf(0.5));
     confettiBurst(gl);
     SFX.cheer();
     renderBackground();
     updateHUD();
+
+    /* a pick that banked off a wall / amp / stand / truss before dropping in
+       pays a bonus and says so right where it landed */
+    if (bank > 0) {
+      G.roundBankCount++;
+      addFloat(clamp(G.pick.x, Sf(0.24), W - Sf(0.24)), G.pick.y - Sf(0.05),
+        bounceName(bo), '+' + bank + ' PT');
+      spark(G.pick.x, G.pick.y, 20, '255,214,120', Sf(0.65));
+      G.shake = Sf(0.016);
+      SFX.bank();
+    }
 
     var remaining = 0;
     for (var i = 0; i < st.goals.length; i++) if (!st.goals[i].done) remaining++;
@@ -2458,7 +2920,8 @@ var SFX = (function () {
     }
 
     G.status = 'fanhit';
-    elHint.textContent = gl.label + ' 완료!  남은 관객 ' + remaining + '명';
+    elHint.textContent = (bank > 0 ? bounceName(bo) + ' +' + bank + ' PT · ' : '')
+      + gl.label + ' 완료!  남은 관객 ' + remaining + '명';
     showHint(true);
     clearTimeout(hintTimer);
     setTimeout(function () {
@@ -2483,10 +2946,17 @@ var SFX = (function () {
     var need = st.goals.length;
     var used = st.picksLeft - G.picksLeft;
     var stars = used <= need ? 3 : (used <= need + 1 ? 2 : 1);
-    var pts = 400 * need + 600 + 500 * G.picksLeft;
-    G.score += 600 + 500 * G.picksLeft;
-    G.lastPts = pts;
+    /* clear bonus, then the round is settled into the stage record */
+    G.roundScore += 600 + 500 * G.picksLeft;
+    var prevBest = G.saved.best[st.index] || 0;
+    G.lastPts = G.roundScore;
+    G.lastBank = G.roundBank;
     G.lastStars = stars;
+    G.saved.best[st.index] = Math.max(prevBest, G.roundScore);
+    G.lastBest = G.saved.best[st.index];
+    G.lastNewBest = G.lastBest > prevBest;
+    /* committed: nothing this round can be added again by a retry or reload */
+    G.roundScore = 0; G.roundBank = 0;
     var wasOpen2 = stage2Open(), wasOpen3 = stage3Open();
     G.saved.stars[st.index] = Math.max(G.saved.stars[st.index] || 0, stars);
     saveProgress();
@@ -2500,6 +2970,14 @@ var SFX = (function () {
         'STAGE ' + st.stage + ' · ' + st.stage + '-' + st.level + ' CLEAR';
       document.getElementById('clearMsg').textContent = clearMsgFor(st);
       document.getElementById('clearPt').textContent = G.lastPts.toLocaleString('en-US');
+      document.getElementById('clearSub').textContent = G.lastBank > 0
+        ? '이번 라운드 · 뱅크샷 보너스 ' + G.lastBank + ' PT 포함'
+        : '이번 라운드';
+      var bes = document.getElementById('clearBest');
+      bes.textContent = G.lastNewBest
+        ? 'NEW BEST! 이 무대 최고 기록 ' + G.lastBest.toLocaleString('en-US') + ' PT'
+        : '무대 최고 기록 ' + G.lastBest.toLocaleString('en-US') + ' PT';
+      bes.classList.toggle('new', !!G.lastNewBest);
       for (var i = 0; i < 3; i++) {
         document.getElementById('st' + i).classList.toggle('on', i < G.lastStars);
       }
@@ -2554,12 +3032,27 @@ var SFX = (function () {
   function showFinish() {
     ov('ovClear', false);
     G.status = 'done';
-    document.getElementById('finScore').textContent = G.score.toLocaleString('en-US');
-    document.getElementById('finStars').textContent = starCount() + ' / 45';
     var all = clearedCount() === 15;
+    var total = totalScore();
+    document.getElementById('finScore').textContent = total.toLocaleString('en-US');
+    document.getElementById('finStars').textContent = starCount() + ' / 45';
     document.getElementById('finMsg').textContent = all
       ? '세 스테이지, 열다섯 개의 무대를 모두 클리어했어!'
       : '여기까지! 무대 선택에서 이어서 도전해.';
+
+    /* the leaderboard opens once every one of the 15 stages is done */
+    var wrap = document.getElementById('doneLbWrap');
+    if (all && G.saved.name) {
+      LB.submit({ n: G.saved.name, s: total, st: starCount() });
+      renderLb(document.getElementById('doneLb'), 8);
+      var rk = LB.rankOf(G.saved.name);
+      document.getElementById('doneLbNote').textContent =
+        G.saved.name + ' 님 기록 등록 완료 · 현재 ' + rk + '위 · 닉네임별 최고 기록';
+      wrap.classList.add('show');
+    } else {
+      wrap.classList.remove('show');
+      if (!G.saved.name) setTimeout(function () { if (G.status === 'done') showNick(false); }, 400);
+    }
     setTimeout(function () { SFX.win(); ov('ovDone', true); }, 180);
   }
 
@@ -2572,8 +3065,8 @@ var SFX = (function () {
 
   function resetAll() {
     hideAll();
-    G.score = 0;
-    G.shownScore = 0;
+    G.roundScore = 0; G.roundBank = 0;
+    G.shownScore = totalScore();
     G.firstShot = true;
     loadStage(0);
     G.status = 'aim';
@@ -2593,6 +3086,13 @@ var SFX = (function () {
       b.textContent = (clearedCount() > 0 || n > 0)
         ? ('이어서 하기 · ' + (Math.floor(n / 5) + 1) + '-' + ((n % 5) + 1))
         : '무대 오르기';
+    }
+    var who = document.getElementById('titleWho');
+    if (who) {
+      var mins = G.saved.name ? (G.saved.name + ' 님 · 총 ') : '';
+      who.textContent = G.saved.name
+        ? (mins + totalScore().toLocaleString('en-US') + ' PT')
+        : '';
     }
   }
 
@@ -2634,6 +3134,7 @@ var SFX = (function () {
 
   function openSelect() {
     buildSelect();
+    pauseFor();
     ov('ovSelect', true);
     SFX.init();
     SFX.click();
@@ -2715,6 +3216,7 @@ var SFX = (function () {
   /* buttons */
   document.getElementById('btnStart').addEventListener('click', function () {
     SFX.init(); SFX.click();
+    if (!G.saved.name) { ov('ovTitle', false); showNick(true); return; }
     ov('ovTitle', false);
     G.status = 'aim';
     showHint(true);
@@ -2726,6 +3228,7 @@ var SFX = (function () {
   document.getElementById('btnSelClose').addEventListener('click', function () {
     ov('ovSelect', false);
     SFX.click();
+    resumeFor();
   });
   ['lvs1', 'lvs2', 'lvs3'].forEach(function (id) {
     var box = document.getElementById(id);
@@ -2742,6 +3245,25 @@ var SFX = (function () {
   document.getElementById('btnRetry').addEventListener('click', function () { retryStage(); });
   document.getElementById('btnRetry2').addEventListener('click', function () { retryStage(); });
   document.getElementById('btnAgain').addEventListener('click', function () { SFX.click(); resetAll(); });
+
+  /* onboarding · rules · leaderboard */
+  document.getElementById('btnNickNext').addEventListener('click', submitNick);
+  var nickIn = document.getElementById('nickIn');
+  nickIn.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); submitNick(); }
+  });
+  nickIn.addEventListener('input', function () {
+    document.getElementById('nickErr').textContent = '';
+  });
+  document.getElementById('btnRulesOk').addEventListener('click', closeRules);
+  document.getElementById('btnRulesTitle').addEventListener('click', function () { openRules('title'); });
+  document.getElementById('btnRulesSel').addEventListener('click', function () { openRules('pause'); });
+  document.getElementById('btnNickTitle').addEventListener('click', function () { showNick(false); });
+  document.getElementById('btnNickSel').addEventListener('click', function () { showNick(false); });
+  document.getElementById('btnLb').addEventListener('click', openLb);
+  document.getElementById('btnLbTitle').addEventListener('click', openLb);
+  document.getElementById('btnLbDone').addEventListener('click', openLb);
+  document.getElementById('btnLbClose').addEventListener('click', function () { SFX.click(); closeLb(); });
 
   var soundBtn = document.getElementById('btnSound');
   function applyMute(m) {
@@ -2788,11 +3310,12 @@ var SFX = (function () {
       else if (ev.dead) onMiss();
     }
 
-    /* score display tween */
-    if (G.shownScore !== G.score) {
-      var diff = G.score - G.shownScore;
+    /* score display tween — follows the live total (stage records + round) */
+    var scoreTarget = liveScore();
+    if (Math.abs(G.shownScore - scoreTarget) > 0.5) {
+      var diff = scoreTarget - G.shownScore;
       G.shownScore += Math.sign(diff) * Math.min(Math.abs(diff), Math.max(1, Math.abs(diff) * dt * 5));
-      if (Math.abs(G.score - G.shownScore) < 1) G.shownScore = G.score;
+      if (Math.abs(scoreTarget - G.shownScore) < 1) G.shownScore = scoreTarget;
       updateHUD();
     }
 
@@ -2803,6 +3326,7 @@ var SFX = (function () {
       if (G.release.t > 0.20) G.release = null;
     }
     updateParticles(dt);
+    updateFloats(dt);
   }
 
   /* ---------------- render ---------------- */
@@ -2867,6 +3391,7 @@ var SFX = (function () {
     }
 
     drawParticles();
+    drawFloats();
 
     /* top/bottom soft gradient for UI legibility */
     var top = ctx.createLinearGradient(0, 0, 0, Sf(0.22));
@@ -2910,9 +3435,15 @@ var SFX = (function () {
   G.saved = loadSave();
   G.stageIndex = levelOpen(G.saved.last) ? G.saved.last : highestOpen();
   resize();
+  G.shownScore = totalScore();
   updateTitle();
-  ov('ovTitle', true);
-  G.status = 'title';
+  if (!G.saved.name) {
+    /* first visit: 1. nickname -> 2. rules -> title */
+    showNick(true);
+  } else {
+    ov('ovTitle', true);
+    G.status = 'title';
+  }
   requestAnimationFrame(frame);
 
   /* debug handle (used by automated checks) */
@@ -2923,7 +3454,7 @@ var SFX = (function () {
     },
     resetProgress: function () {
       G.saved = blankSave(); saveProgress();
-      G.score = 0; G.shownScore = 0;
+      G.roundScore = 0; G.roundBank = 0; G.shownScore = 0;
       hideAll(); loadStage(0); G.status = 'aim'; updateTitle();
       return true;
     },
@@ -2931,6 +3462,23 @@ var SFX = (function () {
       return G.stage.goals.map(function (g) {
         return { x: g.x, y: g.y, w: g.w, h: g.h, done: g.done, label: g.label };
       });
+    },
+    score: function () {
+      return {
+        total: totalScore(), live: liveScore(), round: G.roundScore,
+        best: G.saved.best.slice(), stars: G.saved.stars.slice(), name: G.saved.name
+      };
+    },
+    bounces: function () { return G.pick ? G.pick.bounces : 0; },
+    leaderboard: function () { return LB.list(); },
+    leaderboardDemo: function (rows) {
+      /* test-only: seed records through the same submit path */
+      (rows || []).forEach(function (r) { LB.submit(r); });
+      return LB.list();
+    },
+    wipe: function () {
+      try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(LB_KEY); } catch (e) { }
+      return true;
     },
     launchAngle: function (deg, power) {
       if (G.status !== 'aim') return 'not-aiming';
@@ -2948,7 +3496,7 @@ var SFX = (function () {
       var a = deg * Math.PI / 180;
       var spd = (power || 1) * env.vmax;
       var r = MODEL.simulate(G.stage, env, Math.cos(a) * spd, Math.sin(a) * spd, 7);
-      return { hit: r.hit, goalIndex: r.goalIndex, t: r.t, x: r.x, y: r.y };
+      return { hit: r.hit, goalIndex: r.goalIndex, t: r.t, x: r.x, y: r.y, bounces: r.p ? r.p.bounces : 0 };
     },
     simulatePull: function (dx, dy) {
       var env = G.env;
@@ -2958,7 +3506,7 @@ var SFX = (function () {
       var vl = Math.sqrt(vx * vx + vy * vy);
       if (vl > env.vmax) { vx *= env.vmax / vl; vy *= env.vmax / vl; }
       var r = MODEL.simulate(G.stage, env, vx, vy, 7);
-      return { hit: r.hit, goalIndex: r.goalIndex, t: r.t, x: r.x, y: r.y };
+      return { hit: r.hit, goalIndex: r.goalIndex, t: r.t, x: r.x, y: r.y, bounces: r.p ? r.p.bounces : 0 };
     }
   };
 })();
