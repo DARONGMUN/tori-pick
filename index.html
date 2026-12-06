@@ -547,9 +547,9 @@ var MODEL = (function () {
     { name: '파이널 트리오',   sub: '마지막 무대, 세 관객 모두에게!',      picks: 7, wind: 0.095, layout: 'tri5'   },
     { name: '무빙 팬존',       sub: '세 관객이 함께 미끄러져!',            picks: 5, wind: 0,     layout: 'mov1'   },
     { name: '웨이브 팬존',     sub: '관객들이 물결처럼 차례로 흔들려!',    picks: 5, wind: 0,     layout: 'mov2'   },
-    { name: '스피드 라인',     sub: '한 관객만 빠르게 달려!',              picks: 5, wind: 0,     layout: 'mov3'   },
-    { name: '크로스 무브',     sub: '저마다 다른 박자로 움직여!',          picks: 6, wind: 0,     layout: 'mov4'   },
-    { name: '랜덤 무브',       sub: '마지막 무대, 움직임을 읽을 수 없다!', picks: 7, wind: 0,     layout: 'mov5'   },
+    { name: '스피드 라인',     sub: '빠른 관객과 자리 바꿈이 시작돼!',     picks: 5, wind: 0,     layout: 'mov3'   },
+    { name: '크로스 무브',     sub: '저마다 다른 박자로, 자리도 바꿔!',    picks: 6, wind: 0,     layout: 'mov4'   },
+    { name: '셔플 팬존',       sub: '마지막 무대, 관객들이 자리를 바꿔!',  picks: 7, wind: 0,     layout: 'mov5'   },
     { name: '깜빡이는 팬존',   sub: '팬 존이 사라졌다 다시 나타나!',       picks: 5, wind: 0,     layout: 'blk1'   },
     { name: '사라지는 순서',   sub: '관객들이 차례로 사라졌다 돌아와!',    picks: 5, wind: 0,     layout: 'blk2'   },
     { name: '슬로우 & 패스트', sub: '느린 등장과 빠른 등장이 섞였어!',     picks: 6, wind: 0,     layout: 'blk3'   },
@@ -717,37 +717,43 @@ var MODEL = (function () {
          overlap, none leaves the screen and the first one never slides behind
          the figure.  Motion and blinking are a pure function of the clock
          (see advanceStage), which keeps a rebuilt stage in step with the one
-         on screen. */
+         on screen.
+         lift[] is the fixed height of each fan for the round: the three are
+         always at different heights and the spread between them grows with
+         the difficulty (4-1·5-1 barely apart → 4-5·5-5 clearly staggered).
+         A height never moves during a round — only where the fan stands does.
+         hop = seconds between two position swaps; the fans trade slots by
+         rotation, fading out and back in at the new slot (0 = no swapping). */
       var MOV_LAY = {
-        mov1: { c: [0.480, 0.690, 0.880], lift: [0.055, 0, 0.055],
-                mv: [{ amp: 0.072, per: 4.8, ph: 0 }, { amp: 0.072, per: 4.8, ph: 0 },
-                     { amp: 0.072, per: 4.8, ph: 0 }] },
-        mov2: { c: [0.480, 0.690, 0.880], lift: [0.055, 0, 0.055],
-                mv: [{ amp: 0.055, per: 4.2, ph: 0 }, { amp: 0.055, per: 4.2, ph: 1 / 3 },
-                     { amp: 0.055, per: 4.2, ph: 2 / 3 }] },
-        mov3: { c: [0.480, 0.690, 0.880], lift: [0.055, 0, 0.075],
-                mv: [{ amp: 0.034, per: 5.2, ph: 0 }, { amp: 0.034, per: 5.2, ph: 0.5 },
-                     { amp: 0.086, per: 2.1, ph: 0 }] },
-        mov4: { c: [0.470, 0.685, 0.885], lift: [0.075, 0.020, 0.055],
-                mv: [{ amp: 0.055, per: 3.4, ph: 0 }, { amp: 0.048, per: 2.6, ph: 0.35 },
-                     { amp: 0.070, per: 1.9, ph: 0.7 }] },
-        mov5: { c: [0.470, 0.685, 0.885], lift: [0.055, 0.020, 0.075],
-                mv: [{ spd: 0.075 }, { spd: 0.095 }, { spd: 0.085 }] }
+        mov1: { c: [0.480, 0.690, 0.880], lift: [0.070, 0.020, 0.045], hop: 0,
+                mv: [{ amp: 0.056, per: 4.8, ph: 0 }, { amp: 0.056, per: 4.8, ph: 0 },
+                     { amp: 0.056, per: 4.8, ph: 0 }] },
+        mov2: { c: [0.476, 0.690, 0.882], lift: [0.108, 0.030, 0.066], hop: 0,
+                mv: [{ amp: 0.050, per: 4.2, ph: 0 }, { amp: 0.050, per: 4.2, ph: 1 / 3 },
+                     { amp: 0.050, per: 4.2, ph: 2 / 3 }] },
+        mov3: { c: [0.472, 0.688, 0.884], lift: [0.148, 0.042, 0.088], hop: 7.2,
+                mv: [{ amp: 0.020, per: 5.2, ph: 0 }, { amp: 0.020, per: 5.2, ph: 0.5 },
+                     { amp: 0.052, per: 2.1, ph: 0 }] },
+        mov4: { c: [0.470, 0.686, 0.886], lift: [0.182, 0.056, 0.108], hop: 4.6,
+                mv: [{ amp: 0.028, per: 3.4, ph: 0 }, { amp: 0.024, per: 2.6, ph: 0.35 },
+                     { amp: 0.034, per: 1.9, ph: 0.7 }] },
+        mov5: { c: [0.470, 0.686, 0.886], lift: [0.212, 0.070, 0.132], hop: 2.6,
+                mv: null }
       };
       var BLK_LAY = {
-        blk1: { c: [0.480, 0.690, 0.880], lift: [0.055, 0, 0.055],
+        blk1: { c: [0.480, 0.690, 0.880], lift: [0.070, 0.020, 0.045],
                 bl: [{ per: 4.2, ph: 0, duty: 0.72 }, { per: 4.2, ph: 0, duty: 0.72 },
                      { per: 4.2, ph: 0, duty: 0.72 }] },
-        blk2: { c: [0.480, 0.690, 0.880], lift: [0.055, 0, 0.055],
+        blk2: { c: [0.480, 0.690, 0.880], lift: [0.104, 0.028, 0.062],
                 bl: [{ per: 4.6, ph: 0, duty: 0.62 }, { per: 4.6, ph: 0.34, duty: 0.62 },
                      { per: 4.6, ph: 0.68, duty: 0.62 }] },
-        blk3: { c: [0.480, 0.690, 0.880], lift: [0.075, 0.020, 0.055],
+        blk3: { c: [0.480, 0.690, 0.880], lift: [0.142, 0.040, 0.084],
                 bl: [{ per: 4.8, ph: 0, duty: 0.66 }, { per: 2.2, ph: 0.3, duty: 0.55 },
                      { per: 1.8, ph: 0.65, duty: 0.55 }] },
-        blk4: { c: [0.470, 0.685, 0.885], lift: [0.075, 0.020, 0.055],
+        blk4: { c: [0.476, 0.688, 0.884], lift: [0.178, 0.054, 0.104],
                 bl: [{ per: 2.5, ph: 0, duty: 0.56 }, { per: 3.1, ph: 0.4, duty: 0.56 },
                      { per: 1.9, ph: 0.75, duty: 0.56 }] },
-        blk5: { c: [0.470, 0.685, 0.885], lift: [0.075, 0.020, 0.055],
+        blk5: { c: [0.476, 0.688, 0.884], lift: [0.208, 0.068, 0.128],
                 bl: [{ per: 1.15, kind: 'buckets', fade: 0.10 },
                      { per: 1.45, kind: 'buckets', fade: 0.10 },
                      { per: 1.30, kind: 'buckets', fade: 0.10 }] }
@@ -760,13 +766,16 @@ var MODEL = (function () {
       var layM = (idx >= 20) ? BLK_LAY[cfg.layout] : MOV_LAY[cfg.layout];
       var chRight = charCx + charW * 0.5;
       var csM = [W * layM.c[0], W * layM.c[1], W * layM.c[2]];
-      var loM = [], hiM = [];
+      /* one window per SLOT (not per fan): a fan that has swapped places is
+         still kept inside the slot it now stands in, so the hoops never
+         overlap and none leaves the screen */
+      var winM = [];
       for (var mi = 0; mi < 3; mi++) {
         var slotL = (mi === 0) ? Math.max(W * 0.012, chRight + W * 0.02) : (csM[mi - 1] + csM[mi]) / 2;
         var slotR = (mi === 2) ? W * 0.988 : (csM[mi] + csM[mi + 1]) / 2;
-        loM.push(slotL + gwM / 2 + W * 0.004);
-        hiM.push(slotR - gwM / 2 - W * 0.004);
+        winM.push({ lo: slotL + gwM / 2 + W * 0.004, hi: slotR - gwM / 2 - W * 0.004 });
       }
+      var hopM = layM.hop ? { per: layM.hop, fade: 0.16, c: csM, win: winM } : null;
       for (var mj = 0; mj < 3; mj++) {
         var liftM = S * layM.lift[mj];
         var monTop = gy - liftM - mhM;
@@ -783,18 +792,25 @@ var MODEL = (function () {
           glM.sups.push(oRis);
         }
         glM.slot = mj;
+        if (hopM) {
+          /* the whole stand (hoop, monitor, riser) fades and comes back at
+             the new slot together; each fan keeps its own timing state */
+          glM.hop = { per: hopM.per, fade: hopM.fade, c: hopM.c, win: hopM.win };
+          glM.a = 1;
+          for (var sp = 0; sp < glM.sups.length; sp++) glM.sups[sp].owner = glM;
+        }
         var mvM = layM.mv && layM.mv[mj];
         if (mvM) {
           var ampPx = (mvM.amp || 0) * W;
           var mvLo, mvHi;
           if (mvM.spd) {
             /* a wanderer uses its whole window */
-            mvLo = loM[mj]; mvHi = hiM[mj];
+            mvLo = winM[mj].lo; mvHi = winM[mj].hi;
           } else {
-            mvLo = Math.max(loM[mj], Math.min(hiM[mj], csM[mj] - ampPx));
-            mvHi = Math.min(hiM[mj], Math.max(loM[mj], csM[mj] + ampPx));
+            mvLo = Math.max(winM[mj].lo, Math.min(winM[mj].hi, csM[mj] - ampPx));
+            mvHi = Math.min(winM[mj].hi, Math.max(winM[mj].lo, csM[mj] + ampPx));
           }
-          if (mvLo > mvHi) { mvLo = mvHi = Math.min(hiM[mj], Math.max(loM[mj], csM[mj])); }
+          if (mvLo > mvHi) { mvLo = mvHi = Math.min(winM[mj].hi, Math.max(winM[mj].lo, csM[mj])); }
           glM.mv = {
             kind: mvM.spd ? 'rand' : 'sin',
             base: csM[mj], amp: ampPx,
@@ -1173,9 +1189,10 @@ var MODEL = (function () {
       for (var gi = 0; gi < st.goals.length; gi++) {
         var gl = st.goals[gi];
         if (gl.done) continue;
-        /* a fan zone that has blinked out catches nothing: only a zone the
-           player can actually see counts */
-        if (gl.bl && !(gl.a >= 0.7)) continue;
+        /* a fan zone that has blinked out — or is half-way through a move to
+           another slot — catches nothing: only a zone the player can see
+           counts */
+        if ((gl.bl || gl.hop) && !(gl.a >= 0.7)) continue;
         if (p.x > gl.x && p.x < gl.x + gl.w && p.y > gl.y && p.y < gl.y + gl.h) {
           p.caught = true; p.alive = false;
           e.goal = true; e.goalIndex = gi;
@@ -1252,6 +1269,13 @@ var MODEL = (function () {
     return Math.min(1, tl2 / f, (vis - tl2) / f);
   }
 
+  /* where a fan stands k swaps later: a steady rotation of the three slots,
+     so every fan visits every slot and two fans can never share one */
+  function hopSlot(hp, k, fan) {
+    var kk = ((k % 3) + 3) % 3;
+    return (fan + kk) % 3;
+  }
+
   function advanceStage(st, t, dt) {
     if (!st) return;
     dt = (dt === undefined) ? 0.016 : dt;
@@ -1259,21 +1283,44 @@ var MODEL = (function () {
       var gl = st.goals[i];
       if (gl.bl) gl.a = blinkAlpha(gl, t);
       var mv = gl.mv;
-      if (!mv) continue;
-      var cx = gl.x + gl.w / 2;
-      if (mv.kind === 'rand') {
-        /* wander: a new stop every 0.45~1.2 s, always inside the window */
-        if (mv.tgt === undefined) { mv.tgt = mv.base; mv.until = 0; }
-        if (t >= mv.until || Math.abs(mv.tgt - cx) < 1.5) {
-          mv.tgt = mv.lo + hash01(gl.slot + 3, Math.floor(t * 1.7) + 5) * Math.max(1, mv.hi - mv.lo);
-          mv.until = t + 0.45 + 0.75 * hash01(gl.slot + 9, Math.floor(t * 1.7) + 2);
-        }
-        var d = mv.tgt - cx, step = mv.spd * dt;
-        cx += (Math.abs(d) <= step) ? d : (d > 0 ? step : -step);
-      } else {
-        cx = mv.base + mv.amp * Math.sin(TAU * (t / mv.per + mv.ph));
+      var slotNow = gl.slot, hopBase = null;
+      if (gl.hop) {
+        var hp = gl.hop, per = hp.per, fd = hp.fade;
+        var kk = Math.floor(t / per);
+        var tl = t - kk * per;
+        /* 0.16 s out at the old slot, 0.16 s in at the new one, and nothing
+           is caught while it is below 0.7 */
+        gl.a = (tl < fd) ? (tl / fd) : (tl >= per - fd ? ((per - tl) / fd) : 1);
+        hp.k = kk; hp.tl = tl;
+        hp.nextSlot = hopSlot(hp, kk + 1, gl.slot);
+        hp.nextX = hp.c[hp.nextSlot] - gl.w / 2;
+        slotNow = hopSlot(hp, kk, gl.slot);
+        hopBase = hp.c[slotNow];
       }
-      cx = clamp(cx, mv.lo, mv.hi);
+      if (!mv && !gl.hop) continue;
+      var cx = (hopBase !== null) ? hopBase : (gl.x + gl.w / 2);
+      if (mv) {
+        if (mv.kind === 'rand') {
+          /* wander: a new stop every 0.45~1.2 s, always inside the window */
+          if (mv.tgt === undefined) { mv.tgt = mv.base; mv.until = 0; }
+          if (t >= mv.until || Math.abs(mv.tgt - cx) < 1.5) {
+            mv.tgt = mv.lo + hash01(gl.slot + 3, Math.floor(t * 1.7) + 5) * Math.max(1, mv.hi - mv.lo);
+            mv.until = t + 0.45 + 0.75 * hash01(gl.slot + 9, Math.floor(t * 1.7) + 2);
+          }
+          var d = mv.tgt - cx, step = mv.spd * dt;
+          cx += (Math.abs(d) <= step) ? d : (d > 0 ? step : -step);
+        } else {
+          /* the slide is measured from the slot the fan is standing in, so a
+             fan that has swapped places slides inside its new slot */
+          cx = ((hopBase !== null) ? hopBase : mv.base) + mv.amp * Math.sin(TAU * (t / mv.per + mv.ph));
+        }
+      }
+      if (gl.hop) {
+        var ww = gl.hop.win[slotNow];
+        cx = clamp(cx, ww.lo, ww.hi);
+      } else {
+        cx = clamp(cx, mv.lo, mv.hi);
+      }
       var dx = cx - (gl.x + gl.w / 2);
       if (dx) {
         gl.x += dx;
@@ -1635,7 +1682,12 @@ var SFX = (function () {
     var goals = G.stage ? G.stage.goals : [];
     if (goals.length > 1) {
       var h = '';
-      var order = goals.slice().sort(function (a, b) { return (a.x + a.w / 2) - (b.x + b.w / 2); });
+      /* the chips keep the fans' own numbers, so a fan that swaps places does
+         not reshuffle the chip row under the player's eyes */
+      var order = goals.slice().sort(function (a, b) {
+        return (parseInt(String(a.label).replace(/\D+/g, ''), 10) || 0) -
+               (parseInt(String(b.label).replace(/\D+/g, ''), 10) || 0);
+      });
       for (var j = 0; j < order.length; j++) {
         h += '<span class="fan' + (order[j].done ? ' done' : '') + '">'
           + order[j].label + (order[j].done ? ' ✓' : '') + '</span>';
@@ -1946,7 +1998,7 @@ var SFX = (function () {
 
     /* --- fan hands behind the stage monitors --- */
     for (var gbi = 0; gbi < st.goals.length; gbi++) {
-      if (st.goals[gbi].mv || st.goals[gbi].bl) continue; /* drawn live */
+      if (st.goals[gbi].mv || st.goals[gbi].bl || st.goals[gbi].hop) continue; /* drawn live */
       drawGoalBase(g, st.goals[gbi], env);
     }
 
@@ -1958,7 +2010,7 @@ var SFX = (function () {
 
     /* --- goal structures --- */
     for (var gsi = 0; gsi < st.goals.length; gsi++) {
-      if (st.goals[gsi].mv || st.goals[gsi].bl) continue; /* drawn live */
+      if (st.goals[gsi].mv || st.goals[gsi].bl || st.goals[gsi].hop) continue; /* drawn live */
       drawGoalStatic(g, st.goals[gsi], env);
     }
 
@@ -2299,19 +2351,34 @@ var SFX = (function () {
     g.restore();
   }
 
-  /* the parts of a moving / blinking fan zone are not baked into the
-     background: they are drawn every frame at their current place */
+  /* the parts of a moving / blinking / swapping fan zone are not baked into
+     the background: they are drawn every frame at their current place */
   function drawDynStage() {
     var st = G.stage, env = G.env;
     if (!st) return;
     var i;
     for (i = 0; i < st.obstacles.length; i++) {
-      if (st.obstacles[i].dyn) drawProp(ctx, st.obstacles[i], env);
+      var op = st.obstacles[i];
+      if (!op.dyn) continue;
+      var ow = op.owner;
+      if (!ow) { drawProp(ctx, op, env); continue; }
+      /* a stand that is swapping slots fades out and back in with its hoop */
+      var oa = ow.a;
+      if (!(oa > 0.02)) continue;
+      ctx.save();
+      ctx.globalAlpha = oa;
+      var ok = 0.70 + 0.30 * oa;
+      var ox = op.x + op.w / 2, oy = op.y + op.h / 2;
+      ctx.translate(ox, oy);
+      ctx.scale(ok, ok);
+      ctx.translate(-ox, -oy);
+      drawProp(ctx, op, env);
+      ctx.restore();
     }
     for (i = 0; i < st.goals.length; i++) {
       var gl = st.goals[i];
-      if (!(gl.mv || gl.bl)) continue;
-      var a = gl.bl ? gl.a : 1;
+      if (!(gl.mv || gl.bl || gl.hop)) continue;
+      var a = (gl.bl || gl.hop) ? gl.a : 1;
       if (a > 0.02) {
         ctx.save();
         ctx.globalAlpha = a;
@@ -2327,6 +2394,39 @@ var SFX = (function () {
       }
       if (gl.bl && a < 0.98) drawBlinkGhost(gl, a);
     }
+    /* the coming slots are drawn last, over every hoop and stand, so all
+       three markers of an incoming swap stay readable */
+    for (i = 0; i < st.goals.length; i++) {
+      if (st.goals[i].hop) drawHopPreview(st.goals[i]);
+    }
+  }
+
+  /* a swap is announced: a soft dashed ring shows where the fan zone is
+     about to reappear, so the new place is never a surprise */
+  function drawHopPreview(gl) {
+    var hp = gl.hop, S2 = G.env.S;
+    if (hp.tl === undefined || hp.nextX === undefined) return;
+    var lead = 0.40;
+    if (hp.tl < hp.per - lead) return;
+    var u = (hp.tl - (hp.per - lead)) / lead;
+    var cx = hp.nextX + gl.w / 2, cy = gl.y + gl.h / 2;
+    var kk = 0.70 + 0.30 * u;
+    ctx.save();
+    ctx.globalAlpha = 0.20 + 0.40 * u;
+    /* warm amber, so a coming slot never reads as a blinking ghost */
+    ctx.strokeStyle = 'rgba(255,205,130,0.95)';
+    ctx.lineWidth = Math.max(1.4, S2 * 0.0045);
+    if (ctx.setLineDash) ctx.setLineDash([S2 * 0.011, S2 * 0.009]);
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, gl.w * 0.80 * kk, gl.h * 0.74 * kk, 0, 0, TAU);
+    ctx.stroke();
+    if (ctx.setLineDash) ctx.setLineDash([]);
+    ctx.font = '900 ' + (S2 * 0.024) + 'px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(255,214,150,0.95)';
+    ctx.fillText('↔', cx, gl.y - gl.h * 0.62);
+    ctx.restore();
   }
 
   /* the empty spot while a fan zone is away: a dashed ring the player can
@@ -2447,7 +2547,7 @@ var SFX = (function () {
     if (!st || !st.goals.length) return;
     for (var gi = 0; gi < st.goals.length; gi++) {
       var gl = st.goals[gi];
-      var ga = gl.bl ? gl.a : 1;
+      var ga = (gl.bl || gl.hop) ? gl.a : 1;
       if (ga < 0.05) continue;
       var cx = gl.x + gl.w / 2, cy = gl.y + gl.h / 2;
       var pulse = 0.5 + 0.5 * Math.sin(time * 2.4 + gi * 1.3);
