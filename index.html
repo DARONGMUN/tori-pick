@@ -27,14 +27,14 @@
   .topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
   .head{display:flex;flex-direction:column;gap:5px;}
   .chip{
-    display:flex;flex-direction:column;gap:1px;padding:7px 12px 8px;border-radius:13px;
+    display:flex;flex-direction:column;gap:1px;padding:7px 12px 8px;border-radius:13px;flex:0 0 auto;
     background:linear-gradient(180deg,rgba(40,10,52,.74),rgba(14,4,20,.62));
     border:1px solid rgba(255,110,190,.26);
     box-shadow:0 8px 24px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.09);
     -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
   }
-  .chip em{font-style:normal;font-size:9.5px;letter-spacing:.2em;font-weight:800;color:#ff89c6}
-  .chip span{font-size:13px;font-weight:800;letter-spacing:-.02em;color:#fff;opacity:.94}
+  .chip em{font-style:normal;font-size:9.5px;letter-spacing:.2em;font-weight:800;color:#ff89c6;white-space:nowrap}
+  .chip span{font-size:13px;font-weight:800;letter-spacing:-.02em;color:#fff;opacity:.94;white-space:nowrap}
   .score{
     margin-top:2px;display:flex;align-items:baseline;gap:3px;padding:6px 11px 7px;border-radius:12px;
     background:linear-gradient(180deg,rgba(40,10,52,.6),rgba(14,4,20,.5));
