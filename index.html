@@ -547,9 +547,9 @@ var MODEL = (function () {
     { name: '파이널 트리오',   sub: '마지막 무대, 세 관객 모두에게!',      picks: 7, wind: 0.095, layout: 'tri5'   },
     { name: '무빙 팬존',       sub: '세 관객이 함께 미끄러져!',            picks: 5, wind: 0,     layout: 'mov1'   },
     { name: '웨이브 팬존',     sub: '관객들이 물결처럼 차례로 흔들려!',    picks: 5, wind: 0,     layout: 'mov2'   },
-    { name: '스피드 라인',     sub: '빠른 관객과 자리 바꿈이 시작돼!',     picks: 5, wind: 0,     layout: 'mov3'   },
-    { name: '크로스 무브',     sub: '저마다 다른 박자로, 자리도 바꿔!',    picks: 6, wind: 0,     layout: 'mov4'   },
-    { name: '셔플 팬존',       sub: '마지막 무대, 관객들이 자리를 바꿔!',  picks: 7, wind: 0,     layout: 'mov5'   },
+    { name: '스피드 라인',     sub: '빠른 관객이 앞을 가로질러!',          picks: 5, wind: 0,     layout: 'mov3'   },
+    { name: '크로스 무브',     sub: '저마다 다른 박자로 서로를 지나쳐!',    picks: 6, wind: 0,     layout: 'mov4'   },
+    { name: '셔플 팬존',       sub: '마지막 무대, 셋이 빠르게 교차해!',     picks: 7, wind: 0,     layout: 'mov5'   },
     { name: '깜빡이는 팬존',   sub: '팬 존이 사라졌다 다시 나타나!',       picks: 5, wind: 0,     layout: 'blk1'   },
     { name: '사라지는 순서',   sub: '관객들이 차례로 사라졌다 돌아와!',    picks: 5, wind: 0,     layout: 'blk2'   },
     { name: '슬로우 & 패스트', sub: '느린 등장과 빠른 등장이 섞였어!',     picks: 6, wind: 0,     layout: 'blk3'   },
@@ -710,128 +710,208 @@ var MODEL = (function () {
       st.obstacles.push(decor(mx5 - S * 0.03, gy - S * 0.265, S * 0.06, S * 0.03, 'michead'));
       st.obstacles.push(decor(ax + W * 0.03, gy - S * 0.016, S * 0.05, S * 0.016, 'cable'));
 
-    } else if (idx >= 15) {
-      /* ---- stage 4 (15..19) moving fan zones, stage 5 (20..24) blinking ----
-         Three fans in one row.  Every fan keeps a horizontal window of its
-         own — the gap between it and its neighbours — so two zones can never
-         overlap, none leaves the screen and the first one never slides behind
-         the figure.  Motion and blinking are a pure function of the clock
-         (see advanceStage), which keeps a rebuilt stage in step with the one
-         on screen.
-         lift[] is the fixed height of each fan for the round: the three are
-         always at different heights and the spread between them grows with
-         the difficulty (4-1·5-1 barely apart → 4-5·5-5 clearly staggered).
-         A height never moves during a round — only where the fan stands does.
-         hop = seconds between two position swaps; the fans trade slots by
-         rotation, fading out and back in at the new slot (0 = no swapping). */
+    } else if (idx >= 15 && idx < 20) {
+      /* ---- stage 4 (15..19) — three fan zones sliding and crossing -------
+         Every fan rides its own slow wave across the free part of the stage.
+         The motion is a pure function of the clock (see advanceStage), so a
+         stage rebuilt for a check lands on exactly the moment the player
+         sees.  c[] is where a fan sits on the free track (0 = just right of
+         the figure, 1 = the right margin) and a[] how far it slides from
+         there, both as a fraction of that track.  From 4-2 on the slide is
+         wider than half the gap between two fans, so the hoops really do
+         pass through one another and the left-to-right order turns over —
+         no swap is ever a jump: the fans keep sliding all the time.
+         lift[] is the fixed height of each fan for the round; the three are
+         always at different heights, which is what keeps two crossing hoops
+         readable (the one behind is drawn dimmer, see drawDynStage).
+         No fan leaves the track and nothing moves up or down. */
       var MOV_LAY = {
-        mov1: { c: [0.480, 0.690, 0.880], lift: [0.070, 0.020, 0.045], hop: 0,
-                mv: [{ amp: 0.056, per: 4.8, ph: 0 }, { amp: 0.056, per: 4.8, ph: 0 },
-                     { amp: 0.056, per: 4.8, ph: 0 }] },
-        mov2: { c: [0.476, 0.690, 0.882], lift: [0.108, 0.030, 0.066], hop: 0,
-                mv: [{ amp: 0.050, per: 4.2, ph: 0 }, { amp: 0.050, per: 4.2, ph: 1 / 3 },
-                     { amp: 0.050, per: 4.2, ph: 2 / 3 }] },
-        mov3: { c: [0.472, 0.688, 0.884], lift: [0.148, 0.042, 0.088], hop: 7.2,
-                mv: [{ amp: 0.020, per: 5.2, ph: 0 }, { amp: 0.020, per: 5.2, ph: 0.5 },
-                     { amp: 0.052, per: 2.1, ph: 0 }] },
-        mov4: { c: [0.470, 0.686, 0.886], lift: [0.182, 0.056, 0.108], hop: 4.6,
-                mv: [{ amp: 0.028, per: 3.4, ph: 0 }, { amp: 0.024, per: 2.6, ph: 0.35 },
-                     { amp: 0.034, per: 1.9, ph: 0.7 }] },
-        mov5: { c: [0.470, 0.686, 0.886], lift: [0.212, 0.070, 0.132], hop: 2.6,
-                mv: null }
-      };
-      var BLK_LAY = {
-        blk1: { c: [0.480, 0.690, 0.880], lift: [0.070, 0.020, 0.045],
-                bl: [{ per: 4.2, ph: 0, duty: 0.72 }, { per: 4.2, ph: 0, duty: 0.72 },
-                     { per: 4.2, ph: 0, duty: 0.72 }] },
-        blk2: { c: [0.480, 0.690, 0.880], lift: [0.104, 0.028, 0.062],
-                bl: [{ per: 4.6, ph: 0, duty: 0.62 }, { per: 4.6, ph: 0.34, duty: 0.62 },
-                     { per: 4.6, ph: 0.68, duty: 0.62 }] },
-        blk3: { c: [0.480, 0.690, 0.880], lift: [0.142, 0.040, 0.084],
-                bl: [{ per: 4.8, ph: 0, duty: 0.66 }, { per: 2.2, ph: 0.3, duty: 0.55 },
-                     { per: 1.8, ph: 0.65, duty: 0.55 }] },
-        blk4: { c: [0.476, 0.688, 0.884], lift: [0.178, 0.054, 0.104],
-                bl: [{ per: 2.5, ph: 0, duty: 0.56 }, { per: 3.1, ph: 0.4, duty: 0.56 },
-                     { per: 1.9, ph: 0.75, duty: 0.56 }] },
-        blk5: { c: [0.476, 0.688, 0.884], lift: [0.208, 0.068, 0.128],
-                bl: [{ per: 1.15, kind: 'buckets', fade: 0.10 },
-                     { per: 1.45, kind: 'buckets', fade: 0.10 },
-                     { per: 1.30, kind: 'buckets', fade: 0.10 }] }
+        /* 4-1 : one speed, one phase — the row glides as a single group */
+        mov1: { c: [0.250, 0.500, 0.750], lift: [0.020, 0.120, 0.220],
+                mv: [{ a: 0.250, per: 5.4, ph: 0.00 },
+                     { a: 0.250, per: 5.4, ph: 0.00 },
+                     { a: 0.250, per: 5.4, ph: 0.00 }] },
+        /* 4-2 : a wave with its crest in the middle — the centre fan weaves
+           between the outer two, one crossing at a time */
+        mov2: { c: [0.260, 0.500, 0.740], lift: [0.018, 0.128, 0.238],
+                mv: [{ a: 0.250, per: 5.0, ph: 0.00 },
+                     { a: 0.290, per: 5.0, ph: 0.50 },
+                     { a: 0.250, per: 5.0, ph: 0.06 }] },
+        /* 4-3 : two slow drifters and one sprinter that cuts across both */
+        mov3: { c: [0.260, 0.500, 0.740], lift: [0.020, 0.134, 0.248],
+                mv: [{ a: 0.100, per: 6.2, ph: 0.00 },
+                     { a: 0.260, per: 2.8, ph: 0.35 },
+                     { a: 0.100, per: 6.2, ph: 0.05 }] },
+        /* 4-4 : three different clocks — nobody is where they were */
+        mov4: { c: [0.280, 0.500, 0.720], lift: [0.018, 0.140, 0.262],
+                mv: [{ a: 0.170, per: 3.6, ph: 0.00 },
+                     { a: 0.270, per: 2.6, ph: 0.28 },
+                     { a: 0.150, per: 4.4, ph: 0.62 }] },
+        /* 4-5 : all three fast and wide — crossings all the time */
+        mov5: { c: [0.260, 0.500, 0.740], lift: [0.020, 0.148, 0.276],
+                mv: [{ a: 0.260, per: 2.15, ph: 0.00 },
+                     { a: 0.300, per: 1.85, ph: 0.50 },
+                     { a: 0.260, per: 2.35, ph: 0.10 }] }
       };
 
+      /* hoop + monitor are a little smaller than in stage 3 so that three
+         stands fit on the narrow portrait stage, and the lift step below is
+         exactly hoop + monitor: no monitor ever reaches into a neighbour's
+         hoop, so a crossing can never block another fan's catch area */
       var gwM = Math.min(S * 0.086, W * (POR ? 0.132 : 0.118));
-      var ghM = S * 0.090;
-      var mhM = S * 0.098;
-      var mwM = Math.min(S * 0.132, W * (POR ? 0.168 : 0.150));
-      var layM = (idx >= 20) ? BLK_LAY[cfg.layout] : MOV_LAY[cfg.layout];
-      var chRight = charCx + charW * 0.5;
-      var csM = [W * layM.c[0], W * layM.c[1], W * layM.c[2]];
-      /* one window per SLOT (not per fan): a fan that has swapped places is
-         still kept inside the slot it now stands in, so the hoops never
-         overlap and none leaves the screen */
-      var winM = [];
-      for (var mi = 0; mi < 3; mi++) {
-        var slotL = (mi === 0) ? Math.max(W * 0.012, chRight + W * 0.02) : (csM[mi - 1] + csM[mi]) / 2;
-        var slotR = (mi === 2) ? W * 0.988 : (csM[mi] + csM[mi + 1]) / 2;
-        winM.push({ lo: slotL + gwM / 2 + W * 0.004, hi: slotR - gwM / 2 - W * 0.004 });
-      }
-      var hopM = layM.hop ? { per: layM.hop, fade: 0.16, c: csM, win: winM } : null;
+      var ghM = S * 0.080;
+      var mhM = S * 0.078;
+      var mwM = Math.min(S * 0.108, W * (POR ? 0.140 : 0.126));
+      var layM = MOV_LAY[cfg.layout];
+      /* the free track a hoop's centre may use: a step right of the figure
+         out to the right margin, never off screen */
+      var xLo = Math.max(charCx + charW * 0.5, W * 0.012 + mwM * 0.5) + W * 0.020 + mwM * 0.5;
+      var xHi = W - W * 0.014 - mwM * 0.5;
+      if (xHi < xLo + mwM * 2.4) xHi = xLo + mwM * 2.4;
+      var trackM = xHi - xLo;
       for (var mj = 0; mj < 3; mj++) {
+        var mvM = layM.mv[mj];
+        var mvBase = xLo + trackM * layM.c[mj];
+        var mvAmp = trackM * mvM.a;
         var liftM = S * layM.lift[mj];
         var monTop = gy - liftM - mhM;
-        var glM = goal(csM[mj], monTop, gwM, ghM, 'FAN ' + (mj + 1));
-        /* the monitor slides with its fan zone; the riser under it too */
-        var oMon = solid(csM[mj] - mwM / 2, monTop, mwM, mhM, 'monitor', 0.45);
+        var glM = goal(mvBase, monTop, gwM, ghM, 'FAN ' + (mj + 1));
+        /* the monitor travels with its fan zone, and the riser under it */
+        /* the stand is scenery: a pick must never be knocked away by a stand
+           it only seems to pass in front of (the three stands are at three
+           different depths) */
+        var oMon = decor(mvBase - mwM / 2, monTop, mwM, mhM, 'monitor');
         oMon.dyn = true;
+        oMon.s4 = true;
         st.obstacles.push(oMon);
         glM.sups = [oMon];
+        glM.mon = oMon;
         if (liftM > 1) {
-          var oRis = solid(csM[mj] - mwM / 2, monTop + mhM, mwM, liftM, 'riser', 0.5);
+          /* a thin stand, not an obstacle: a pick must never be knocked away
+             by a pole it barely touches while the stands cross */
+          var oRis = decor(mvBase - mwM * 0.19, monTop + mhM, mwM * 0.38, liftM, 'riser');
           oRis.dyn = true;
+          oRis.s4 = true;
           st.obstacles.push(oRis);
           glM.sups.push(oRis);
         }
         glM.slot = mj;
-        if (hopM) {
-          /* the whole stand (hoop, monitor, riser) fades and comes back at
-             the new slot together; each fan keeps its own timing state */
-          glM.hop = { per: hopM.per, fade: hopM.fade, c: hopM.c, win: hopM.win };
-          glM.a = 1;
-          for (var sp = 0; sp < glM.sups.length; sp++) glM.sups[sp].owner = glM;
-        }
-        var mvM = layM.mv && layM.mv[mj];
-        if (mvM) {
-          var ampPx = (mvM.amp || 0) * W;
-          var mvLo, mvHi;
-          if (mvM.spd) {
-            /* a wanderer uses its whole window */
-            mvLo = winM[mj].lo; mvHi = winM[mj].hi;
-          } else {
-            mvLo = Math.max(winM[mj].lo, Math.min(winM[mj].hi, csM[mj] - ampPx));
-            mvHi = Math.min(winM[mj].hi, Math.max(winM[mj].lo, csM[mj] + ampPx));
-          }
-          if (mvLo > mvHi) { mvLo = mvHi = Math.min(winM[mj].hi, Math.max(winM[mj].lo, csM[mj])); }
-          glM.mv = {
-            kind: mvM.spd ? 'rand' : 'sin',
-            base: csM[mj], amp: ampPx,
-            per: mvM.per || 4.2, ph: mvM.ph || 0,
-            spd: (mvM.spd || 0) * W,
-            lo: mvLo, hi: mvHi, tgt: csM[mj], until: 0
-          };
-        }
-        var blM = layM.bl && layM.bl[mj];
-        if (blM) {
-          glM.bl = {
-            kind: blM.kind || 'sin', per: blM.per,
-            ph: blM.ph || 0, duty: (blM.duty === undefined ? 0.6 : blM.duty),
-            fade: blM.fade || 0.14
-          };
-          glM.a = 1;
-        }
+        glM.mv = {
+          kind: 'sin', base: mvBase, amp: mvAmp,
+          per: mvM.per, ph: mvM.ph,
+          lo: Math.max(xLo, mvBase - mvAmp), hi: Math.min(xHi, mvBase + mvAmp)
+        };
       }
       st.obstacles.push(decor(ax + W * 0.02, gy - S * 0.012, S * 0.06, S * 0.012, 'cable'));
-      st.obstacles.push(decor(W * 0.44, gy - S * 0.014, S * 0.05, S * 0.014, 'pedal'));
-      st.obstacles.push(decor(csM[2] - mwM * 0.80, gy - S * 0.045, S * 0.026, S * 0.045, 'bottle'));
+      st.obstacles.push(decor(W * 0.395, gy - S * 0.014, S * 0.05, S * 0.014, 'pedal'));
+      st.obstacles.push(decor(W * 0.962, gy - S * 0.045, S * 0.026, S * 0.045, 'bottle'));
+
+    } else if (idx >= 20) {
+      /* ---- stage 5 (20..24) — blinking fan zones, one picture per round ---
+         The five rounds are five different stage pictures, so a round can be
+         told apart at a glance:
+           5-1  a flat, low row of monitors, wide apart   (the flattest skyline)
+           5-2  a staircase climbing to the right
+           5-3  one fan up on the centre amp stack, two low  (a peak)
+           5-4  three narrow stands, all high, clustered tight
+           5-5  a wide zigzag: high · low · high
+         lift[] is the height of the pedestal under each fan (a fraction of S)
+         and ped[] what that pedestal is made of.  The spread of the three
+         heights grows with the round (5-1 almost flat → 5-5 a tall zigzag)
+         and never changes inside a round.  Only the blinking changes, on the
+         same ladder as before: together → in turn → slow + fast → each their
+         own → random.  The pedestal belongs to the stage and stays; the small
+         monitor and the hoop are the fan zone itself and blink with it. */
+      var BLK_LAY = {
+        blk1: { c: [0.445, 0.665, 0.888], lift: [0.022, 0.002, 0.034],
+                ped: ['riser', 'none', 'riser'],
+                bl: [{ per: 4.2, ph: 0, duty: 0.72 }, { per: 4.2, ph: 0, duty: 0.72 },
+                     { per: 4.2, ph: 0, duty: 0.72 }],
+                props: [{ k: 'bottle', x: 0.392, b: 0, w: 0.026, h: 0.045 },
+                        { k: 'pedal', x: 0.558, b: 0, w: 0.050, h: 0.014 },
+                        { k: 'cable', x: 0.242, b: 0, w: 0.060, h: 0.012 }] },
+        blk2: { c: [0.455, 0.680, 0.898], lift: [0.018, 0.130, 0.238],
+                ped: ['riser', 'riser', 'riser'],
+                bl: [{ per: 4.6, ph: 0, duty: 0.62 }, { per: 4.6, ph: 0.34, duty: 0.62 },
+                     { per: 4.6, ph: 0.68, duty: 0.62 }],
+                props: [{ k: 'deck', x: 0.560, b: 0, w: 0.330, h: 0.042 },
+                        { k: 'skirt', x: 0.575, b: 0, w: 0.300, h: 0.044 },
+                        { k: 'cable', x: 0.250, b: 0, w: 0.060, h: 0.012 },
+                        { k: 'bottle', x: 0.418, b: 0, w: 0.026, h: 0.045 }] },
+        blk3: { c: [0.450, 0.690, 0.900], lift: [0.016, 0.300, 0.022],
+                ped: ['riser', 'amp', 'riser'],
+                bl: [{ per: 4.8, ph: 0, duty: 0.66 }, { per: 2.2, ph: 0.30, duty: 0.55 },
+                     { per: 1.8, ph: 0.65, duty: 0.55 }],
+                props: [{ k: 'amp', x: 0.300, top: 0.000, w: 0.120, h: 0.105 },
+                        { k: 'bottle', x: 0.712, b: 0.302, w: 0.026, h: 0.045 },
+                        { k: 'pedal', x: 0.562, b: 0, w: 0.050, h: 0.014 },
+                        { k: 'cable', x: 0.246, b: 0, w: 0.060, h: 0.012 }] },
+        blk4: { c: [0.545, 0.705, 0.868], lift: [0.214, 0.256, 0.228],
+                ped: ['truss', 'truss', 'truss'],
+                bl: [{ per: 2.5, ph: 0, duty: 0.56 }, { per: 3.1, ph: 0.40, duty: 0.56 },
+                     { per: 1.9, ph: 0.75, duty: 0.56 }],
+                props: [{ k: 'truss', x: 0.470, b: 0, w: 0.026, h: 0.380 },
+                        { k: 'truss', x: 0.944, b: 0, w: 0.026, h: 0.380 },
+                        { k: 'bottle', x: 0.500, b: 0, w: 0.026, h: 0.045 },
+                        { k: 'cable', x: 0.252, b: 0, w: 0.060, h: 0.012 }] },
+        blk5: { c: [0.430, 0.665, 0.895], lift: [0.248, 0.012, 0.188],
+                ped: ['truss', 'riser', 'riser'],
+                bl: [{ per: 1.15, kind: 'buckets', fade: 0.10 },
+                     { per: 1.45, kind: 'buckets', fade: 0.10 },
+                     { per: 1.30, kind: 'buckets', fade: 0.10 }],
+                props: [{ k: 'deck', x: 0.560, b: 0, w: 0.230, h: 0.062 },
+                        { k: 'skirt', x: 0.575, b: 0, w: 0.200, h: 0.064 },
+                        { k: 'bottle', x: 0.918, b: 0.190, w: 0.026, h: 0.045 },
+                        { k: 'cable', x: 0.250, b: 0, w: 0.060, h: 0.012 }] }
+      };
+
+      var gwB = Math.min(S * 0.086, W * (POR ? 0.132 : 0.118));
+      var ghB = S * 0.090;
+      var mhB = S * 0.098;
+      var mwB = Math.min(S * 0.120, W * (POR ? 0.152 : 0.140));
+      var layB = BLK_LAY[cfg.layout];
+      for (var bj = 0; bj < 3; bj++) {
+        var bcx = W * layB.c[bj];
+        var bLift = S * layB.lift[bj];
+        var bTop = gy - bLift;
+        var bMonTop = bTop - mhB;
+        var glB = goal(bcx, bMonTop, gwB, ghB, 'FAN ' + (bj + 1));
+        /* the little monitor blinks with its hoop, so it must not be a solid:
+           a pick would otherwise bounce off the empty air where it was */
+        var bMon = decor(bcx - mwB / 2, bMonTop, mwB, mhB, 'monitor');
+        bMon.dyn = true;
+        bMon.owner = glB;
+        st.obstacles.push(bMon);
+        glB.sups = [bMon];
+        glB.mon = bMon;
+        /* the pedestal is part of the stage: it stays while the fan blinks */
+        var pk = layB.ped[bj];
+        if (pk && pk !== 'none' && bLift > 1) {
+          if (pk === 'amp') {
+            var aw = mwB * 1.20, ah1 = bLift * 0.60;
+            st.obstacles.push(solid(bcx - aw / 2, gy - ah1, aw, ah1, 'amp', 0.5));
+            st.obstacles.push(solid(bcx - aw * 0.42, gy - bLift, aw * 0.84, bLift - ah1, 'amp', 0.5));
+          } else if (pk === 'truss') {
+            var tw = Math.max(S * 0.030, mwB * 0.26);
+            st.obstacles.push(solid(bcx - tw / 2, bTop, tw, bLift, 'truss', 0.42));
+          } else {
+            var rw = mwB * (pk === 'deck' ? 1.24 : 1.06);
+            st.obstacles.push(solid(bcx - rw / 2, bTop, rw, bLift, pk, 0.5));
+          }
+        }
+        var blB = layB.bl[bj];
+        glB.bl = {
+          kind: blB.kind || 'sin', per: blB.per,
+          ph: blB.ph || 0, duty: (blB.duty === undefined ? 0.6 : blB.duty),
+          fade: blB.fade || 0.14
+        };
+        glB.a = 1;
+        glB.slot = bj;
+      }
+      for (var bp = 0; bp < (layB.props || []).length; bp++) {
+        var pB = layB.props[bp];
+        st.obstacles.push(decor(W * pB.x, gy - S * ((pB.b || 0) + pB.h), S * pB.w, S * pB.h, pB.k));
+      }
 
     } else if (idx >= 10) {
       /* ---- stage 3 : three fans on every level (10..14) ---- */
@@ -1185,19 +1265,25 @@ var MODEL = (function () {
         if (p.vx > 0) { if (p.vx > 150) p.bounces++; p.vx = -p.vx * 0.45; }
       }
 
-      /* goals — a level can hold several fan zones */
+      /* goals — a level can hold several fan zones.  When two of them are
+         inside the same place at the same time (stage 4: two hoops crossing),
+         the pick is given to the hoop whose centre is nearest to it, and a
+         tie goes to the lower one — the one in front.  Nothing is caught by a
+         fan zone that has blinked out. */
+      var hitG = -1, hitD = 0;
       for (var gi = 0; gi < st.goals.length; gi++) {
         var gl = st.goals[gi];
         if (gl.done) continue;
-        /* a fan zone that has blinked out — or is half-way through a move to
-           another slot — catches nothing: only a zone the player can see
-           counts */
-        if ((gl.bl || gl.hop) && !(gl.a >= 0.7)) continue;
-        if (p.x > gl.x && p.x < gl.x + gl.w && p.y > gl.y && p.y < gl.y + gl.h) {
-          p.caught = true; p.alive = false;
-          e.goal = true; e.goalIndex = gi;
-          return e;
-        }
+        if (gl.bl && !(gl.a >= 0.7)) continue;
+        if (!(p.x > gl.x && p.x < gl.x + gl.w && p.y > gl.y && p.y < gl.y + gl.h)) continue;
+        var gdx = p.x - (gl.x + gl.w * 0.5), gdy = p.y - (gl.y + gl.h * 0.5);
+        var gd = gdx * gdx + gdy * gdy;
+        if (hitG < 0 || gd < hitD - 0.001) { hitG = gi; hitD = gd; }
+      }
+      if (hitG >= 0) {
+        p.caught = true; p.alive = false;
+        e.goal = true; e.goalIndex = hitG;
+        return e;
       }
     }
 
@@ -1271,11 +1357,6 @@ var MODEL = (function () {
 
   /* where a fan stands k swaps later: a steady rotation of the three slots,
      so every fan visits every slot and two fans can never share one */
-  function hopSlot(hp, k, fan) {
-    var kk = ((k % 3) + 3) % 3;
-    return (fan + kk) % 3;
-  }
-
   function advanceStage(st, t, dt) {
     if (!st) return;
     dt = (dt === undefined) ? 0.016 : dt;
@@ -1283,44 +1364,12 @@ var MODEL = (function () {
       var gl = st.goals[i];
       if (gl.bl) gl.a = blinkAlpha(gl, t);
       var mv = gl.mv;
-      var slotNow = gl.slot, hopBase = null;
-      if (gl.hop) {
-        var hp = gl.hop, per = hp.per, fd = hp.fade;
-        var kk = Math.floor(t / per);
-        var tl = t - kk * per;
-        /* 0.16 s out at the old slot, 0.16 s in at the new one, and nothing
-           is caught while it is below 0.7 */
-        gl.a = (tl < fd) ? (tl / fd) : (tl >= per - fd ? ((per - tl) / fd) : 1);
-        hp.k = kk; hp.tl = tl;
-        hp.nextSlot = hopSlot(hp, kk + 1, gl.slot);
-        hp.nextX = hp.c[hp.nextSlot] - gl.w / 2;
-        slotNow = hopSlot(hp, kk, gl.slot);
-        hopBase = hp.c[slotNow];
-      }
-      if (!mv && !gl.hop) continue;
-      var cx = (hopBase !== null) ? hopBase : (gl.x + gl.w / 2);
-      if (mv) {
-        if (mv.kind === 'rand') {
-          /* wander: a new stop every 0.45~1.2 s, always inside the window */
-          if (mv.tgt === undefined) { mv.tgt = mv.base; mv.until = 0; }
-          if (t >= mv.until || Math.abs(mv.tgt - cx) < 1.5) {
-            mv.tgt = mv.lo + hash01(gl.slot + 3, Math.floor(t * 1.7) + 5) * Math.max(1, mv.hi - mv.lo);
-            mv.until = t + 0.45 + 0.75 * hash01(gl.slot + 9, Math.floor(t * 1.7) + 2);
-          }
-          var d = mv.tgt - cx, step = mv.spd * dt;
-          cx += (Math.abs(d) <= step) ? d : (d > 0 ? step : -step);
-        } else {
-          /* the slide is measured from the slot the fan is standing in, so a
-             fan that has swapped places slides inside its new slot */
-          cx = ((hopBase !== null) ? hopBase : mv.base) + mv.amp * Math.sin(TAU * (t / mv.per + mv.ph));
-        }
-      }
-      if (gl.hop) {
-        var ww = gl.hop.win[slotNow];
-        cx = clamp(cx, ww.lo, ww.hi);
-      } else {
-        cx = clamp(cx, mv.lo, mv.hi);
-      }
+      if (!mv) continue;
+      /* a fan rides its own wave, measured on the free track: the position is
+         read from the clock every frame, so two fans slide straight through
+         each other and nobody ever jumps to a new place */
+      var cx = mv.base + mv.amp * Math.sin(TAU * (t / mv.per + mv.ph));
+      cx = clamp(cx, mv.lo, mv.hi);
       var dx = cx - (gl.x + gl.w / 2);
       if (dx) {
         gl.x += dx;
@@ -1998,7 +2047,7 @@ var SFX = (function () {
 
     /* --- fan hands behind the stage monitors --- */
     for (var gbi = 0; gbi < st.goals.length; gbi++) {
-      if (st.goals[gbi].mv || st.goals[gbi].bl || st.goals[gbi].hop) continue; /* drawn live */
+      if (st.goals[gbi].mv || st.goals[gbi].bl) continue; /* drawn live */
       drawGoalBase(g, st.goals[gbi], env);
     }
 
@@ -2010,7 +2059,7 @@ var SFX = (function () {
 
     /* --- goal structures --- */
     for (var gsi = 0; gsi < st.goals.length; gsi++) {
-      if (st.goals[gsi].mv || st.goals[gsi].bl || st.goals[gsi].hop) continue; /* drawn live */
+      if (st.goals[gsi].mv || st.goals[gsi].bl) continue; /* drawn live */
       drawGoalStatic(g, st.goals[gsi], env);
     }
 
@@ -2304,7 +2353,7 @@ var SFX = (function () {
     g.restore();
   }
 
-  function drawGoalStatic(g, gl, env) {
+  function drawGoalStatic(g, gl, env, skipLabel) {
     if (!gl) return;
     var S2 = env.S;
     var cx = gl.x + gl.w / 2;
@@ -2340,45 +2389,84 @@ var SFX = (function () {
       drawPickShape(g, cx, cy, Math.min(gl.w, gl.h) * 0.22, -0.45, 0.95, true);
     }
     /* label */
+    if (!skipLabel) drawGoalLabel(g, gl, env);
+  }
+
+  /* the fan's name over its hoop.  Drawn on its own (after every stand) so a
+     stand sliding past never hides a name. */
+  function drawGoalLabel(g, gl, env) {
+    var S2 = env.S;
+    var cx = gl.x + gl.w / 2;
+    var done = !!gl.done;
     g.save();
-    g.font = '800 ' + (S2 * 0.030) + 'px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif';
+    /* a sliding fan zone stands close under the one above it, so its name
+       sits a little tighter to the hoop */
+    g.font = '800 ' + (S2 * (gl.mv ? 0.027 : 0.030)) + 'px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.fillStyle = done ? 'rgba(255,214,140,0.95)' : 'rgba(160,248,255,0.85)';
     g.shadowColor = done ? 'rgba(255,180,80,0.8)' : 'rgba(90,230,255,0.8)';
     g.shadowBlur = S2 * 0.04;
-    g.fillText(done ? (gl.label + ' ✓') : gl.label, cx, gl.y - S2 * 0.038);
+    g.fillText(done ? (gl.label + ' ✓') : gl.label, cx, gl.y - S2 * (gl.mv ? 0.026 : 0.038));
     g.restore();
   }
 
-  /* the parts of a moving / blinking / swapping fan zone are not baked into
-     the background: they are drawn every frame at their current place */
+  /* the parts of a moving / blinking fan zone are not baked into the
+     background: they are drawn every frame at their current place */
   function drawDynStage() {
     var st = G.stage, env = G.env;
     if (!st) return;
-    var i;
+    var i, j;
+    /* live props that belong to nobody (nothing today, kept for safety) */
     for (i = 0; i < st.obstacles.length; i++) {
       var op = st.obstacles[i];
-      if (!op.dyn) continue;
-      var ow = op.owner;
-      if (!ow) { drawProp(ctx, op, env); continue; }
-      /* a stand that is swapping slots fades out and back in with its hoop */
-      var oa = ow.a;
-      if (!(oa > 0.02)) continue;
-      ctx.save();
-      ctx.globalAlpha = oa;
-      var ok = 0.70 + 0.30 * oa;
-      var ox = op.x + op.w / 2, oy = op.y + op.h / 2;
-      ctx.translate(ox, oy);
-      ctx.scale(ok, ok);
-      ctx.translate(-ox, -oy);
+      if (!op.dyn || op.owner || op.s4) continue;
       drawProp(ctx, op, env);
-      ctx.restore();
     }
+
+    /* --- stage 4: three sliding stands, drawn back to front -------------
+       A hoop that stands higher is further up the stage, so its whole stand
+       is drawn first and a nearer stand paints over it.  Where two stands
+       cross in screen space the far one's pole is drawn see-through, so a
+       crossing reads as one stand passing behind the other while both hoops
+       stay at full brightness (a dimmed hoop would look like a stage-5
+       blink). */
+    var movers = [];
+    for (i = 0; i < st.goals.length; i++) if (st.goals[i].mv) movers.push(st.goals[i]);
+    if (movers.length) {
+      movers.sort(function (a, b) { return (a.y + a.h) - (b.y + b.h); });
+      for (i = 0; i < movers.length; i++) {
+        var gm = movers[i];
+        var ovl = 1;
+        for (j = i + 1; j < movers.length; j++) {
+          var gn = movers[j];
+          if (gm.x < gn.x + gn.w + gm.w * 0.30 && gm.x + gm.w + gm.w * 0.30 > gn.x) { ovl = 0.45; break; }
+        }
+        gm.ov = ovl;
+        if (gm.sups) {
+          for (j = 0; j < gm.sups.length; j++) {
+            if (gm.sups[j].kind !== 'riser') continue;
+            ctx.save();
+            ctx.globalAlpha = ovl;
+            drawProp(ctx, gm.sups[j], env);
+            ctx.restore();
+          }
+        }
+        drawGoalBase(ctx, gm, env);
+        if (gm.mon) drawProp(ctx, gm.mon, env);
+        drawGoalStatic(ctx, gm, env, true);
+      }
+      /* every name last, far ones first, so a name is never buried */
+      for (i = 0; i < movers.length; i++) {
+        drawGoalLabel(ctx, movers[i], env);
+      }
+    }
+
+    /* --- stage 5: a fan zone blinking out and back ---------------------- */
     for (i = 0; i < st.goals.length; i++) {
       var gl = st.goals[i];
-      if (!(gl.mv || gl.bl || gl.hop)) continue;
-      var a = (gl.bl || gl.hop) ? gl.a : 1;
+      if (!gl.bl) continue;
+      var a = gl.a;
       if (a > 0.02) {
         ctx.save();
         ctx.globalAlpha = a;
@@ -2389,44 +2477,12 @@ var SFX = (function () {
         ctx.scale(k, k);
         ctx.translate(-cx, -cy);
         drawGoalBase(ctx, gl, env);
+        if (gl.mon) drawProp(ctx, gl.mon, env);
         drawGoalStatic(ctx, gl, env);
         ctx.restore();
       }
-      if (gl.bl && a < 0.98) drawBlinkGhost(gl, a);
+      if (a < 0.98) drawBlinkGhost(gl, a);
     }
-    /* the coming slots are drawn last, over every hoop and stand, so all
-       three markers of an incoming swap stay readable */
-    for (i = 0; i < st.goals.length; i++) {
-      if (st.goals[i].hop) drawHopPreview(st.goals[i]);
-    }
-  }
-
-  /* a swap is announced: a soft dashed ring shows where the fan zone is
-     about to reappear, so the new place is never a surprise */
-  function drawHopPreview(gl) {
-    var hp = gl.hop, S2 = G.env.S;
-    if (hp.tl === undefined || hp.nextX === undefined) return;
-    var lead = 0.40;
-    if (hp.tl < hp.per - lead) return;
-    var u = (hp.tl - (hp.per - lead)) / lead;
-    var cx = hp.nextX + gl.w / 2, cy = gl.y + gl.h / 2;
-    var kk = 0.70 + 0.30 * u;
-    ctx.save();
-    ctx.globalAlpha = 0.20 + 0.40 * u;
-    /* warm amber, so a coming slot never reads as a blinking ghost */
-    ctx.strokeStyle = 'rgba(255,205,130,0.95)';
-    ctx.lineWidth = Math.max(1.4, S2 * 0.0045);
-    if (ctx.setLineDash) ctx.setLineDash([S2 * 0.011, S2 * 0.009]);
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, gl.w * 0.80 * kk, gl.h * 0.74 * kk, 0, 0, TAU);
-    ctx.stroke();
-    if (ctx.setLineDash) ctx.setLineDash([]);
-    ctx.font = '900 ' + (S2 * 0.024) + 'px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = 'rgba(255,214,150,0.95)';
-    ctx.fillText('↔', cx, gl.y - gl.h * 0.62);
-    ctx.restore();
   }
 
   /* the empty spot while a fan zone is away: a dashed ring the player can
@@ -2547,7 +2603,7 @@ var SFX = (function () {
     if (!st || !st.goals.length) return;
     for (var gi = 0; gi < st.goals.length; gi++) {
       var gl = st.goals[gi];
-      var ga = (gl.bl || gl.hop) ? gl.a : 1;
+      var ga = gl.bl ? gl.a : 1;
       if (ga < 0.05) continue;
       var cx = gl.x + gl.w / 2, cy = gl.y + gl.h / 2;
       var pulse = 0.5 + 0.5 * Math.sin(time * 2.4 + gi * 1.3);
@@ -3422,7 +3478,7 @@ var SFX = (function () {
       '움직이는 방향을 미리 읽어 봐!',
       '빠른 팬 존의 박자를 세어 봐!',
       '각자의 박자를 따로 읽어 봐!',
-      '다음 정지점을 예상해서 던져 봐!',
+      '교차하는 순간을 노려 봐!',
       '사라지기 전에 던져 봐!',
       '돌아오는 순간을 기다렸다 던져!',
       '느린 팬부터 차분하게 노려!',
