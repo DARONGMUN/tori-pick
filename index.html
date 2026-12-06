@@ -331,7 +331,7 @@
         <button class="tlink" id="btnNickTitle">🏷 닉네임</button>
       </div>
       <div class="prog" id="titleWho"></div>
-      <div class="prog" id="titleProg">클리어 0 / 15 · ★ 0 / 45</div>
+      <div class="prog" id="titleProg">클리어 0 / 25 · ★ 0 / 75</div>
       <div class="credit">다롱 님의 그림으로 만든 게임</div>
     </div>
   </div>
@@ -367,7 +367,7 @@
     <div class="card">
       <div class="kicker">SHOW COMPLETE</div>
       <p class="ttl">앵콜 성공! 🎸</p>
-      <p class="sub" id="finMsg">세 스테이지, 열다섯 개의 무대를 모두 클리어했어!</p>
+      <p class="sub" id="finMsg">다섯 스테이지, 스물다섯 개의 무대를 모두 클리어했어!</p>
       <div class="fin">
         <div><b id="finScore">0</b><i>SCORE</i></div>
         <div><b id="finStars">0</b><i>STARS</i></div>
@@ -387,7 +387,7 @@
     <div class="card wide">
       <div class="kicker">SELECT STAGE</div>
       <p class="ttl" style="font-size:25px">무대 선택</p>
-      <div class="prog" id="selProg">클리어 0 / 15 · ★ 0 / 45</div>
+      <div class="prog" id="selProg">클리어 0 / 25 · ★ 0 / 75</div>
       <div class="selblk" id="selblk1">
         <div class="selh"><b>STAGE 1</b><span>관객 1명 · 5단계</span></div>
         <div class="lvs" id="lvs1"></div>
@@ -399,6 +399,14 @@
       <div class="selblk" id="selblk3">
         <div class="selh"><b>STAGE 3</b><span id="lockMsg3">STAGE 2의 5단계를 모두 클리어하면 해금</span></div>
         <div class="lvs" id="lvs3"></div>
+      </div>
+      <div class="selblk" id="selblk4">
+        <div class="selh"><b>STAGE 4</b><span id="lockMsg4">STAGE 3의 5단계를 모두 클리어하면 해금</span></div>
+        <div class="lvs" id="lvs4"></div>
+      </div>
+      <div class="selblk" id="selblk5">
+        <div class="selh"><b>STAGE 5</b><span id="lockMsg5">STAGE 4의 5단계를 모두 클리어하면 해금</span></div>
+        <div class="lvs" id="lvs5"></div>
       </div>
       <div class="selrow">
         <button class="btn ghost" id="btnRulesSel">📜 규칙</button>
@@ -432,8 +440,8 @@
         <div class="rrow"><span class="ic">🎟</span><span class="tx">팬 존에 꽂히면 관객 한 명당 <b>+400 PT</b></span></div>
         <div class="rrow"><span class="ic">🏁</span><span class="tx">무대 클리어 보너스 <b>+600 PT</b> · 남은 피크 하나당 <b>+500 PT</b></span></div>
         <div class="rrow hl"><span class="ic">🧱</span><span class="tx">벽·바닥·앰프·스탠드·트러스에 <b>1번 튕겨</b> 넣으면 <span class="ptchip">BANK SHOT +150 PT</span><br><b>2번 이상 튕겨</b> 넣으면 <span class="ptchip">DOUBLE BOUNCE +300 PT</span></span></div>
-        <div class="rrow"><span class="ic">↺</span><span class="tx"><b>다시하기·새로고침</b>하면 그 라운드에서 얻은 점수는 사라져. 점수는 <em>스테이지별 최고 기록</em>만 남고, 총점은 15개 최고 기록의 합계야.</span></div>
-        <div class="rrow"><span class="ic">🏆</span><span class="tx">15개 무대를 모두 마치면 <b>순위표</b>에 내 이름이 올라가!</span></div>
+        <div class="rrow"><span class="ic">↺</span><span class="tx"><b>다시하기·새로고침</b>하면 그 라운드에서 얻은 점수는 사라져. 점수는 <em>스테이지별 최고 기록</em>만 남고, 총점은 25개 최고 기록의 합계야.</span></div>
+        <div class="rrow"><span class="ic">🏆</span><span class="tx">25개 무대를 모두 마치면 <b>순위표</b>에 내 이름이 올라가!</span></div>
       </div>
       <div class="rulesWho" id="rulesWho"></div>
       <button class="btn" id="btnRulesOk">확인</button>
@@ -445,7 +453,7 @@
       <div class="kicker">LEADERBOARD</div>
       <p class="ttl" style="font-size:26px">순위표</p>
       <div class="lbbadge">🌐 실시간 공유 순위표 <i>SUPABASE</i></div>
-      <p class="sub" id="lbSub">15개 무대를 모두 마친 플레이어의 기록</p>
+      <p class="sub" id="lbSub">25개 무대를 모두 마친 플레이어의 기록</p>
       <div class="lb" id="lbBox"></div>
       <div class="lbstate" id="lbState"></div>
       <div class="lbact">
@@ -536,7 +544,17 @@ var MODEL = (function () {
     { name: '앰프 피크',       sub: '거대 앰프 스택 위의 팬 존까지!',       picks: 5, wind: 0,     layout: 'tri2'   },
     { name: '트러스 타워',     sub: '스피커 타워를 넘어 내려앉혀라!',       picks: 6, wind: 0.055, layout: 'tri3'   },
     { name: '스모크 트리오',   sub: '연기 사이로 세 관객에게!',           picks: 6, wind: 0.075, layout: 'tri4'   },
-    { name: '파이널 트리오',   sub: '마지막 무대, 세 관객 모두에게!',      picks: 7, wind: 0.095, layout: 'tri5'   }
+    { name: '파이널 트리오',   sub: '마지막 무대, 세 관객 모두에게!',      picks: 7, wind: 0.095, layout: 'tri5'   },
+    { name: '무빙 팬존',       sub: '세 관객이 함께 미끄러져!',            picks: 5, wind: 0,     layout: 'mov1'   },
+    { name: '웨이브 팬존',     sub: '관객들이 물결처럼 차례로 흔들려!',    picks: 5, wind: 0,     layout: 'mov2'   },
+    { name: '스피드 라인',     sub: '한 관객만 빠르게 달려!',              picks: 5, wind: 0,     layout: 'mov3'   },
+    { name: '크로스 무브',     sub: '저마다 다른 박자로 움직여!',          picks: 6, wind: 0,     layout: 'mov4'   },
+    { name: '랜덤 무브',       sub: '마지막 무대, 움직임을 읽을 수 없다!', picks: 7, wind: 0,     layout: 'mov5'   },
+    { name: '깜빡이는 팬존',   sub: '팬 존이 사라졌다 다시 나타나!',       picks: 5, wind: 0,     layout: 'blk1'   },
+    { name: '사라지는 순서',   sub: '관객들이 차례로 사라졌다 돌아와!',    picks: 5, wind: 0,     layout: 'blk2'   },
+    { name: '슬로우 & 패스트', sub: '느린 등장과 빠른 등장이 섞였어!',     picks: 6, wind: 0,     layout: 'blk3'   },
+    { name: '미로 같은 불빛',  sub: '겹치는 순간을 노려서 던져!',          picks: 6, wind: 0,     layout: 'blk4'   },
+    { name: '파이널 셔플',     sub: '마지막 무대, 무작위로 나타나!',       picks: 7, wind: 0,     layout: 'blk5'   }
   ];
 
   function buildStage(index, env) {
@@ -691,6 +709,113 @@ var MODEL = (function () {
       st.obstacles.push(solid(mx5 - S * 0.007, gy - S * 0.265, S * 0.014, S * 0.265, 'mic', 0.42));
       st.obstacles.push(decor(mx5 - S * 0.03, gy - S * 0.265, S * 0.06, S * 0.03, 'michead'));
       st.obstacles.push(decor(ax + W * 0.03, gy - S * 0.016, S * 0.05, S * 0.016, 'cable'));
+
+    } else if (idx >= 15) {
+      /* ---- stage 4 (15..19) moving fan zones, stage 5 (20..24) blinking ----
+         Three fans in one row.  Every fan keeps a horizontal window of its
+         own — the gap between it and its neighbours — so two zones can never
+         overlap, none leaves the screen and the first one never slides behind
+         the figure.  Motion and blinking are a pure function of the clock
+         (see advanceStage), which keeps a rebuilt stage in step with the one
+         on screen. */
+      var MOV_LAY = {
+        mov1: { c: [0.480, 0.690, 0.880], lift: [0.055, 0, 0.055],
+                mv: [{ amp: 0.072, per: 4.8, ph: 0 }, { amp: 0.072, per: 4.8, ph: 0 },
+                     { amp: 0.072, per: 4.8, ph: 0 }] },
+        mov2: { c: [0.480, 0.690, 0.880], lift: [0.055, 0, 0.055],
+                mv: [{ amp: 0.055, per: 4.2, ph: 0 }, { amp: 0.055, per: 4.2, ph: 1 / 3 },
+                     { amp: 0.055, per: 4.2, ph: 2 / 3 }] },
+        mov3: { c: [0.480, 0.690, 0.880], lift: [0.055, 0, 0.075],
+                mv: [{ amp: 0.034, per: 5.2, ph: 0 }, { amp: 0.034, per: 5.2, ph: 0.5 },
+                     { amp: 0.086, per: 2.1, ph: 0 }] },
+        mov4: { c: [0.470, 0.685, 0.885], lift: [0.075, 0.020, 0.055],
+                mv: [{ amp: 0.055, per: 3.4, ph: 0 }, { amp: 0.048, per: 2.6, ph: 0.35 },
+                     { amp: 0.070, per: 1.9, ph: 0.7 }] },
+        mov5: { c: [0.470, 0.685, 0.885], lift: [0.055, 0.020, 0.075],
+                mv: [{ spd: 0.075 }, { spd: 0.095 }, { spd: 0.085 }] }
+      };
+      var BLK_LAY = {
+        blk1: { c: [0.480, 0.690, 0.880], lift: [0.055, 0, 0.055],
+                bl: [{ per: 4.2, ph: 0, duty: 0.72 }, { per: 4.2, ph: 0, duty: 0.72 },
+                     { per: 4.2, ph: 0, duty: 0.72 }] },
+        blk2: { c: [0.480, 0.690, 0.880], lift: [0.055, 0, 0.055],
+                bl: [{ per: 4.6, ph: 0, duty: 0.62 }, { per: 4.6, ph: 0.34, duty: 0.62 },
+                     { per: 4.6, ph: 0.68, duty: 0.62 }] },
+        blk3: { c: [0.480, 0.690, 0.880], lift: [0.075, 0.020, 0.055],
+                bl: [{ per: 4.8, ph: 0, duty: 0.66 }, { per: 2.2, ph: 0.3, duty: 0.55 },
+                     { per: 1.8, ph: 0.65, duty: 0.55 }] },
+        blk4: { c: [0.470, 0.685, 0.885], lift: [0.075, 0.020, 0.055],
+                bl: [{ per: 2.5, ph: 0, duty: 0.56 }, { per: 3.1, ph: 0.4, duty: 0.56 },
+                     { per: 1.9, ph: 0.75, duty: 0.56 }] },
+        blk5: { c: [0.470, 0.685, 0.885], lift: [0.075, 0.020, 0.055],
+                bl: [{ per: 1.15, kind: 'buckets', fade: 0.10 },
+                     { per: 1.45, kind: 'buckets', fade: 0.10 },
+                     { per: 1.30, kind: 'buckets', fade: 0.10 }] }
+      };
+
+      var gwM = Math.min(S * 0.086, W * (POR ? 0.132 : 0.118));
+      var ghM = S * 0.090;
+      var mhM = S * 0.098;
+      var mwM = Math.min(S * 0.132, W * (POR ? 0.168 : 0.150));
+      var layM = (idx >= 20) ? BLK_LAY[cfg.layout] : MOV_LAY[cfg.layout];
+      var chRight = charCx + charW * 0.5;
+      var csM = [W * layM.c[0], W * layM.c[1], W * layM.c[2]];
+      var loM = [], hiM = [];
+      for (var mi = 0; mi < 3; mi++) {
+        var slotL = (mi === 0) ? Math.max(W * 0.012, chRight + W * 0.02) : (csM[mi - 1] + csM[mi]) / 2;
+        var slotR = (mi === 2) ? W * 0.988 : (csM[mi] + csM[mi + 1]) / 2;
+        loM.push(slotL + gwM / 2 + W * 0.004);
+        hiM.push(slotR - gwM / 2 - W * 0.004);
+      }
+      for (var mj = 0; mj < 3; mj++) {
+        var liftM = S * layM.lift[mj];
+        var monTop = gy - liftM - mhM;
+        var glM = goal(csM[mj], monTop, gwM, ghM, 'FAN ' + (mj + 1));
+        /* the monitor slides with its fan zone; the riser under it too */
+        var oMon = solid(csM[mj] - mwM / 2, monTop, mwM, mhM, 'monitor', 0.45);
+        oMon.dyn = true;
+        st.obstacles.push(oMon);
+        glM.sups = [oMon];
+        if (liftM > 1) {
+          var oRis = solid(csM[mj] - mwM / 2, monTop + mhM, mwM, liftM, 'riser', 0.5);
+          oRis.dyn = true;
+          st.obstacles.push(oRis);
+          glM.sups.push(oRis);
+        }
+        glM.slot = mj;
+        var mvM = layM.mv && layM.mv[mj];
+        if (mvM) {
+          var ampPx = (mvM.amp || 0) * W;
+          var mvLo, mvHi;
+          if (mvM.spd) {
+            /* a wanderer uses its whole window */
+            mvLo = loM[mj]; mvHi = hiM[mj];
+          } else {
+            mvLo = Math.max(loM[mj], Math.min(hiM[mj], csM[mj] - ampPx));
+            mvHi = Math.min(hiM[mj], Math.max(loM[mj], csM[mj] + ampPx));
+          }
+          if (mvLo > mvHi) { mvLo = mvHi = Math.min(hiM[mj], Math.max(loM[mj], csM[mj])); }
+          glM.mv = {
+            kind: mvM.spd ? 'rand' : 'sin',
+            base: csM[mj], amp: ampPx,
+            per: mvM.per || 4.2, ph: mvM.ph || 0,
+            spd: (mvM.spd || 0) * W,
+            lo: mvLo, hi: mvHi, tgt: csM[mj], until: 0
+          };
+        }
+        var blM = layM.bl && layM.bl[mj];
+        if (blM) {
+          glM.bl = {
+            kind: blM.kind || 'sin', per: blM.per,
+            ph: blM.ph || 0, duty: (blM.duty === undefined ? 0.6 : blM.duty),
+            fade: blM.fade || 0.14
+          };
+          glM.a = 1;
+        }
+      }
+      st.obstacles.push(decor(ax + W * 0.02, gy - S * 0.012, S * 0.06, S * 0.012, 'cable'));
+      st.obstacles.push(decor(W * 0.44, gy - S * 0.014, S * 0.05, S * 0.014, 'pedal'));
+      st.obstacles.push(decor(csM[2] - mwM * 0.80, gy - S * 0.045, S * 0.026, S * 0.045, 'bottle'));
 
     } else if (idx >= 10) {
       /* ---- stage 3 : three fans on every level (10..14) ---- */
@@ -1048,6 +1173,9 @@ var MODEL = (function () {
       for (var gi = 0; gi < st.goals.length; gi++) {
         var gl = st.goals[gi];
         if (gl.done) continue;
+        /* a fan zone that has blinked out catches nothing: only a zone the
+           player can actually see counts */
+        if (gl.bl && !(gl.a >= 0.7)) continue;
         if (p.x > gl.x && p.x < gl.x + gl.w && p.y > gl.y && p.y < gl.y + gl.h) {
           p.caught = true; p.alive = false;
           e.goal = true; e.goalIndex = gi;
@@ -1093,10 +1221,72 @@ var MODEL = (function () {
     return pts;
   }
 
+  /* ---------------------------------------------------------------
+     moving / blinking fan zones (stage 4·5)
+     Everything here is a pure function of the clock t, so a stage that is
+     rebuilt from the table lands on exactly the same moment as the one the
+     player sees — the checks rely on that.
+     --------------------------------------------------------------- */
+  function hash01(a, b) {
+    var x = Math.sin(a * 127.1 + b * 311.7 + 0.12345) * 43758.5453;
+    return x - Math.floor(x);
+  }
+
+  /* 1 = fully here, 0 = gone.  A short fade at both ends makes the change
+     readable; the game only accepts a pick while a >= 0.7. */
+  function blinkAlpha(gl, t) {
+    var b = gl.bl;
+    if (!b) return 1;
+    var per = b.per, f = b.fade || 0.14;
+    if (b.kind === 'buckets') {
+      /* random-ish on/off: every bucket picks its own visible length */
+      var k = Math.floor(t / per);
+      var tl = t - k * per;
+      var on = (0.30 + 0.55 * hash01(gl.slot + 1, k)) * per;
+      if (tl >= on) return 0;
+      return Math.min(1, tl / f, (on - tl) / f);
+    }
+    var ph = ((t / per + b.ph) % 1 + 1) % 1;
+    var tl2 = ph * per, vis = per * b.duty;
+    if (tl2 >= vis) return 0;
+    return Math.min(1, tl2 / f, (vis - tl2) / f);
+  }
+
+  function advanceStage(st, t, dt) {
+    if (!st) return;
+    dt = (dt === undefined) ? 0.016 : dt;
+    for (var i = 0; i < st.goals.length; i++) {
+      var gl = st.goals[i];
+      if (gl.bl) gl.a = blinkAlpha(gl, t);
+      var mv = gl.mv;
+      if (!mv) continue;
+      var cx = gl.x + gl.w / 2;
+      if (mv.kind === 'rand') {
+        /* wander: a new stop every 0.45~1.2 s, always inside the window */
+        if (mv.tgt === undefined) { mv.tgt = mv.base; mv.until = 0; }
+        if (t >= mv.until || Math.abs(mv.tgt - cx) < 1.5) {
+          mv.tgt = mv.lo + hash01(gl.slot + 3, Math.floor(t * 1.7) + 5) * Math.max(1, mv.hi - mv.lo);
+          mv.until = t + 0.45 + 0.75 * hash01(gl.slot + 9, Math.floor(t * 1.7) + 2);
+        }
+        var d = mv.tgt - cx, step = mv.spd * dt;
+        cx += (Math.abs(d) <= step) ? d : (d > 0 ? step : -step);
+      } else {
+        cx = mv.base + mv.amp * Math.sin(TAU * (t / mv.per + mv.ph));
+      }
+      cx = clamp(cx, mv.lo, mv.hi);
+      var dx = cx - (gl.x + gl.w / 2);
+      if (dx) {
+        gl.x += dx;
+        if (gl.sups) for (var s = 0; s < gl.sups.length; s++) gl.sups[s].x += dx;
+      }
+    }
+  }
+
   return {
     TAU: TAU, clamp: clamp, STAGE_TABLE: STAGE_TABLE,
     makeEnv: makeEnv, buildStage: buildStage, makePick: makePick,
-    stepPick: stepPick, simulate: simulate, previewPath: previewPath
+    stepPick: stepPick, simulate: simulate, previewPath: previewPath,
+    advanceStage: advanceStage, blinkAlpha: blinkAlpha
   };
 })();
 /* ===================== END MODEL ===================== */
@@ -1353,7 +1543,7 @@ var SFX = (function () {
     wind: 0,
     hintOn: false,
     firstShot: true,
-    starsByStage: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    starsByStage: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     saved: null, lastPts: 0, lastBest: 0, lastBank: 0, lastNewBest: false,
     lastStars: 3, newlyUnlocked2: false, newlyUnlocked3: false,
     last: 0
@@ -1393,7 +1583,7 @@ var SFX = (function () {
 
   /* ---------------- stage ---------------- */
   function loadStage(i, keepRound) {
-    i = Math.max(0, Math.min(14, i));
+    i = Math.max(0, Math.min(N_LV - 1, i));
     if (!levelOpen(i)) i = highestOpen();
     G.stageIndex = i;
     if (!keepRound) {
@@ -1413,6 +1603,7 @@ var SFX = (function () {
     G.release = null;
     G.status = 'aim';
     G.wind = 0;
+    MODEL.advanceStage(G.stage, G.t, 0.016);
     renderBackground();
     updateHUD();
     elHint.textContent = G.stage.sub;
@@ -1754,15 +1945,22 @@ var SFX = (function () {
     g.restore();
 
     /* --- fan hands behind the stage monitors --- */
-    for (var gbi = 0; gbi < st.goals.length; gbi++) drawGoalBase(g, st.goals[gbi], env);
+    for (var gbi = 0; gbi < st.goals.length; gbi++) {
+      if (st.goals[gbi].mv || st.goals[gbi].bl) continue; /* drawn live */
+      drawGoalBase(g, st.goals[gbi], env);
+    }
 
     /* --- props --- */
     for (var p = 0; p < st.obstacles.length; p++) {
+      if (st.obstacles[p].dyn) continue;              /* drawn live */
       drawProp(g, st.obstacles[p], env);
     }
 
     /* --- goal structures --- */
-    for (var gsi = 0; gsi < st.goals.length; gsi++) drawGoalStatic(g, st.goals[gsi], env);
+    for (var gsi = 0; gsi < st.goals.length; gsi++) {
+      if (st.goals[gsi].mv || st.goals[gsi].bl) continue; /* drawn live */
+      drawGoalStatic(g, st.goals[gsi], env);
+    }
 
     /* --- crowd (front of stage) --- */
     drawCrowd(g, env);
@@ -2101,6 +2299,58 @@ var SFX = (function () {
     g.restore();
   }
 
+  /* the parts of a moving / blinking fan zone are not baked into the
+     background: they are drawn every frame at their current place */
+  function drawDynStage() {
+    var st = G.stage, env = G.env;
+    if (!st) return;
+    var i;
+    for (i = 0; i < st.obstacles.length; i++) {
+      if (st.obstacles[i].dyn) drawProp(ctx, st.obstacles[i], env);
+    }
+    for (i = 0; i < st.goals.length; i++) {
+      var gl = st.goals[i];
+      if (!(gl.mv || gl.bl)) continue;
+      var a = gl.bl ? gl.a : 1;
+      if (a > 0.02) {
+        ctx.save();
+        ctx.globalAlpha = a;
+        /* it shrinks as it goes, so "gone" never looks like "a bit dim" */
+        var k = 0.70 + 0.30 * a;
+        var cx = gl.x + gl.w / 2, cy = gl.y + gl.h / 2;
+        ctx.translate(cx, cy);
+        ctx.scale(k, k);
+        ctx.translate(-cx, -cy);
+        drawGoalBase(ctx, gl, env);
+        drawGoalStatic(ctx, gl, env);
+        ctx.restore();
+      }
+      if (gl.bl && a < 0.98) drawBlinkGhost(gl, a);
+    }
+  }
+
+  /* the empty spot while a fan zone is away: a dashed ring the player can
+     keep aiming at, so the return is never a surprise */
+  function drawBlinkGhost(gl, a) {
+    var S2 = G.env.S;
+    var cx = gl.x + gl.w / 2, cy = gl.y + gl.h / 2;
+    ctx.save();
+    ctx.globalAlpha = 0.22 + 0.34 * (1 - a);
+    ctx.strokeStyle = 'rgba(150,240,255,0.8)';
+    ctx.lineWidth = Math.max(1.2, S2 * 0.004);
+    if (ctx.setLineDash) ctx.setLineDash([S2 * 0.012, S2 * 0.010]);
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, gl.w * 0.60, gl.h * 0.56, 0, 0, TAU);
+    ctx.stroke();
+    if (ctx.setLineDash) ctx.setLineDash([]);
+    ctx.font = '900 ' + (S2 * 0.026) + 'px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(165,242,255,0.85)';
+    ctx.fillText('…', cx, cy);
+    ctx.restore();
+  }
+
   function drawCrowd(g, env) {
     var S2 = env.S;
     var baseY = H * 0.955;
@@ -2197,11 +2447,14 @@ var SFX = (function () {
     if (!st || !st.goals.length) return;
     for (var gi = 0; gi < st.goals.length; gi++) {
       var gl = st.goals[gi];
+      var ga = gl.bl ? gl.a : 1;
+      if (ga < 0.05) continue;
       var cx = gl.x + gl.w / 2, cy = gl.y + gl.h / 2;
       var pulse = 0.5 + 0.5 * Math.sin(time * 2.4 + gi * 1.3);
       var done = !!gl.done;
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = ga;
       var r = Math.max(gl.w, gl.h) * (0.85 + pulse * 0.18);
       var grd = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 1.8);
       var col = done ? '255,205,120' : '120,240,255';
@@ -2674,14 +2927,17 @@ var SFX = (function () {
 
   /* ---------------- progress (localStorage) ----------------
      key stays 'angrypick.v3' so the stars and last stage already saved by
-     earlier versions keep working; v4 adds best[] (per-stage record), name
-     and rulesSeen.  A v3 save simply loads with best[] empty. */
+     earlier versions keep working.  v5 grows the 15-stage lists to 25 by
+     padding the tail with zeros — every value already stored stays exactly
+     where it was, so a player's stars and total score do not move. */
   var SAVE_KEY = 'angrypick.v3';
+  var N_LV = 25;
+  function zeros(n) { var a = []; for (var i = 0; i < n; i++) a.push(0); return a; }
   function blankSave() {
     return {
-      v: 4,
-      stars: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-      best: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      v: 5,
+      stars: zeros(N_LV),
+      best: zeros(N_LV),
       last: 0, name: '', rulesSeen: false
     };
   }
@@ -2691,13 +2947,14 @@ var SFX = (function () {
       if (!raw) return blankSave();
       var o = JSON.parse(raw);
       var s = blankSave();
+      /* old saves hold 15 entries; the rest simply stay 0 */
       if (o && o.stars && o.stars.length) {
-        for (var i = 0; i < 15; i++) s.stars[i] = Math.max(0, Math.min(3, o.stars[i] | 0));
+        for (var i = 0; i < N_LV; i++) s.stars[i] = Math.max(0, Math.min(3, o.stars[i] | 0));
       }
       if (o && o.best && o.best.length) {
-        for (var b = 0; b < 15; b++) s.best[b] = Math.max(0, o.best[b] | 0);
+        for (var b = 0; b < N_LV; b++) s.best[b] = Math.max(0, o.best[b] | 0);
       }
-      if (o && typeof o.last === 'number') s.last = Math.max(0, Math.min(14, o.last | 0));
+      if (o && typeof o.last === 'number') s.last = Math.max(0, Math.min(N_LV - 1, o.last | 0));
       if (o && typeof o.name === 'string') s.name = cleanName(o.name);
       s.rulesSeen = !!(o && o.rulesSeen);
       return s;
@@ -2706,7 +2963,7 @@ var SFX = (function () {
   function saveProgress() {
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify({
-        v: 4, stars: G.saved.stars, best: G.saved.best, last: G.stageIndex,
+        v: 5, stars: G.saved.stars, best: G.saved.best, last: G.stageIndex,
         name: G.saved.name || '', rulesSeen: !!G.saved.rulesSeen
       }));
     } catch (e) { }
@@ -2719,13 +2976,13 @@ var SFX = (function () {
      and a retry/reload (roundScore -> 0) always drops back to the record. */
   function totalScore() {
     var t = 0;
-    for (var i = 0; i < 15; i++) t += (G.saved.best[i] || 0);
+    for (var i = 0; i < N_LV; i++) t += (G.saved.best[i] || 0);
     return t;
   }
   function liveScore() {
     if (!G.stage) return totalScore();
     var t = 0;
-    for (var i = 0; i < 15; i++) if (i !== G.stageIndex) t += (G.saved.best[i] || 0);
+    for (var i = 0; i < N_LV; i++) if (i !== G.stageIndex) t += (G.saved.best[i] || 0);
     return t + Math.max(G.saved.best[G.stageIndex] || 0, G.roundScore);
   }
   /* bank-shot bonus: one bounce +150, two or more +300 */
@@ -2774,7 +3031,7 @@ var SFX = (function () {
         pid: String(x.pid || x.player_id || ''),
         n: n,
         s: num(x.s != null ? x.s : x.score, 100000),
-        st: num(x.st != null ? x.st : x.stars, 45),
+        st: num(x.st != null ? x.st : x.stars, 75),
         d: String(x.d || x.updated_at || '')
       };
     }
@@ -2841,7 +3098,7 @@ var SFX = (function () {
       if (!name) return list();
       var row = {
         pid: myId(), n: name,
-        s: num(rec.s, 100000), st: num(rec.st, 45),
+        s: num(rec.s, 100000), st: num(rec.st, 75),
         d: new Date().toISOString()
       };
       writeLocal(upsert(readLocal(), row));
@@ -2945,7 +3202,7 @@ var SFX = (function () {
     if (!rows.length) {
       var em = document.createElement('div');
       em.className = 'lbempty';
-      em.textContent = '아직 기록이 없어요.\n15개 무대를 모두 마치면 첫 번째 이름이 올라가요!';
+      em.textContent = '아직 기록이 없어요.\n25개 무대를 모두 마치면 첫 번째 이름이 올라가요!';
       box.appendChild(em);
       return;
     }
@@ -2960,12 +3217,12 @@ var SFX = (function () {
   }
   function clearedCount() {
     var n = 0;
-    for (var i = 0; i < 15; i++) if (G.saved.stars[i] > 0) n++;
+    for (var i = 0; i < N_LV; i++) if (G.saved.stars[i] > 0) n++;
     return n;
   }
   function starCount() {
     var n = 0;
-    for (var i = 0; i < 15; i++) n += (G.saved.stars[i] || 0);
+    for (var i = 0; i < N_LV; i++) n += (G.saved.stars[i] || 0);
     return n;
   }
   function stage2Open() {
@@ -2976,18 +3233,30 @@ var SFX = (function () {
     for (var i = 5; i < 10; i++) if (!(G.saved.stars[i] > 0)) return false;
     return true;
   }
+  function stage4Open() {
+    for (var i = 10; i < 15; i++) if (!(G.saved.stars[i] > 0)) return false;
+    return true;
+  }
+  function stage5Open() {
+    for (var i = 15; i < 20; i++) if (!(G.saved.stars[i] > 0)) return false;
+    return true;
+  }
   function levelOpen(i) {
-    i = Math.max(0, Math.min(14, i));
+    i = Math.max(0, Math.min(N_LV - 1, i));
     if (i === 0) return true;
     if (i === 5) return stage2Open();
     if (i === 10) return stage3Open();
+    if (i === 15) return stage4Open();
+    if (i === 20) return stage5Open();
     if (i > 5 && i < 10 && !stage2Open()) return false;
-    if (i > 10 && !stage3Open()) return false;
+    if (i > 10 && i < 15 && !stage3Open()) return false;
+    if (i > 15 && i < 20 && !stage4Open()) return false;
+    if (i > 20 && !stage5Open()) return false;
     return (G.saved.stars[i - 1] || 0) > 0;
   }
   function highestOpen() {
     var h = 0;
-    for (var i = 0; i < 15; i++) if (levelOpen(i)) h = i;
+    for (var i = 0; i < N_LV; i++) if (levelOpen(i)) h = i;
     return h;
   }
 
@@ -3008,7 +3277,17 @@ var SFX = (function () {
       '거대 앰프 스택을 넘어 셋 다 성공!',
       '스피커 타워를 넘어 내려앉히기 성공!',
       '연기 사이로 세 관객 환호!',
-      '마지막 무대, 세 관객 모두 환호!'
+      '마지막 무대, 세 관객 모두 환호!',
+      '움직이는 세 관객 모두 잡았다!',
+      '물결처럼 흔들리는 팬 존 전부 성공!',
+      '빠른 관객까지 정확히!',
+      '제각각 움직여도 전부 맞혔어!',
+      '예측 불가 무대, 셋 다 성공!',
+      '사라졌다 나타난 세 팬 존 모두!',
+      '차례로 돌아온 관객 모두!',
+      '느림과 빠름, 전부 노려서 성공!',
+      '겹치는 순간을 놓치지 않았어!',
+      '마지막 셔플 무대, 세 관객 모두 환호!'
     ];
     return m[st.index] || '팬 존 클리어!';
   }
@@ -3038,7 +3317,17 @@ var SFX = (function () {
       '앰프 스택 위 FAN 2를 노려봐!',
       '타워를 넘겨 뒤쪽 팬 존에 내려앉혀 봐!',
       '바람을 읽고 세 번 던져!',
-      '마지막 한 명까지, 다시!' 
+      '마지막 한 명까지, 다시!',
+      '관객이 간 곳으로 던져 봐!',
+      '움직이는 방향을 미리 읽어 봐!',
+      '빠른 팬 존의 박자를 세어 봐!',
+      '각자의 박자를 따로 읽어 봐!',
+      '다음 정지점을 예상해서 던져 봐!',
+      '사라지기 전에 던져 봐!',
+      '돌아오는 순간을 기다렸다 던져!',
+      '느린 팬부터 차분하게 노려!',
+      '등장하는 순간을 노려!',
+      '마지막 한 명까지, 다시!'
     ];
     return m[st.index] || '다시 도전!';
   }
@@ -3126,10 +3415,13 @@ var SFX = (function () {
     /* committed: nothing this round can be added again by a retry or reload */
     G.roundScore = 0; G.roundBank = 0;
     var wasOpen2 = stage2Open(), wasOpen3 = stage3Open();
+    var wasOpen4 = stage4Open(), wasOpen5 = stage5Open();
     G.saved.stars[st.index] = Math.max(G.saved.stars[st.index] || 0, stars);
     saveProgress();
     G.newlyUnlocked2 = (st.index === 4 && !wasOpen2);
     G.newlyUnlocked3 = (st.index === 9 && !wasOpen3);
+    G.newlyUnlocked4 = (st.index === 14 && !wasOpen4);
+    G.newlyUnlocked5 = (st.index === 19 && !wasOpen5);
     updateHUD();
 
     setTimeout(function () {
@@ -3150,15 +3442,21 @@ var SFX = (function () {
         document.getElementById('st' + i).classList.toggle('on', i < G.lastStars);
       }
       var note = document.getElementById('unlockNote');
-      var unlocked = G.newlyUnlocked2 || G.newlyUnlocked3;
-      note.textContent = G.newlyUnlocked3
+      var unlocked = G.newlyUnlocked2 || G.newlyUnlocked3 || G.newlyUnlocked4 || G.newlyUnlocked5;
+      note.textContent = G.newlyUnlocked5
+        ? '🎉 STAGE 5 해금! 깜빡이는 마지막 무대가 열렸어'
+        : (G.newlyUnlocked4
+        ? '🎉 STAGE 4 해금! 움직이는 팬 존이 열렸어'
+        : (G.newlyUnlocked3
         ? '🎉 STAGE 3 해금! 관객 세 명의 무대가 열렸어'
-        : '🎉 STAGE 2 해금! 관객 두 명의 무대가 열렸어';
+        : '🎉 STAGE 2 해금! 관객 두 명의 무대가 열렸어'));
       note.classList.toggle('show', !!unlocked);
       var nb = document.getElementById('btnNext');
-      nb.textContent = (st.index === 14) ? '결과 보기'
+      nb.textContent = (st.index === 24) ? '결과 보기'
+        : (G.newlyUnlocked5 ? 'STAGE 5 시작'
+        : (G.newlyUnlocked4 ? 'STAGE 4 시작'
         : (G.newlyUnlocked3 ? 'STAGE 3 시작'
-        : (G.newlyUnlocked2 ? 'STAGE 2 시작' : '다음 무대'));
+        : (G.newlyUnlocked2 ? 'STAGE 2 시작' : '다음 무대'))));
       ov('ovClear', true);
     }, 1050);
   }
@@ -3190,7 +3488,7 @@ var SFX = (function () {
 
   function nextStage() {
     ov('ovClear', false);
-    if (G.stageIndex >= 14) { showFinish(); return; }
+    if (G.stageIndex >= 24) { showFinish(); return; }
     var nx = G.stageIndex + 1;
     if (!levelOpen(nx)) { openSelect(); return; }
     loadStage(nx);
@@ -3200,15 +3498,15 @@ var SFX = (function () {
   function showFinish() {
     ov('ovClear', false);
     G.status = 'done';
-    var all = clearedCount() === 15;
+    var all = clearedCount() === 25;
     var total = totalScore();
     document.getElementById('finScore').textContent = total.toLocaleString('en-US');
-    document.getElementById('finStars').textContent = starCount() + ' / 45';
+    document.getElementById('finStars').textContent = starCount() + ' / 75';
     document.getElementById('finMsg').textContent = all
-      ? '세 스테이지, 열다섯 개의 무대를 모두 클리어했어!'
+      ? '다섯 스테이지, 스물다섯 개의 무대를 모두 클리어했어!'
       : '여기까지! 무대 선택에서 이어서 도전해.';
 
-    /* the leaderboard opens once every one of the 15 stages is done */
+    /* the leaderboard opens once every one of the 25 stages is done */
     var wrap = document.getElementById('doneLbWrap');
     if (all && G.saved.name) {
       LB.submit({ n: G.saved.name, s: total, st: starCount() });
@@ -3251,13 +3549,15 @@ var SFX = (function () {
   function updateTitle() {
     var el = document.getElementById('titleProg');
     if (!el) return;
-    var t = '클리어 ' + clearedCount() + ' / 15 · ★ ' + starCount() + ' / 45';
-    if (stage3Open()) t += ' · STAGE 3 해금';
+    var t = '클리어 ' + clearedCount() + ' / 25 · ★ ' + starCount() + ' / 75';
+    if (stage5Open()) t += ' · STAGE 5 해금';
+    else if (stage4Open()) t += ' · STAGE 4 해금';
+    else if (stage3Open()) t += ' · STAGE 3 해금';
     else if (stage2Open()) t += ' · STAGE 2 해금';
     el.textContent = t;
     var b = document.getElementById('btnStart');
     if (b) {
-      var n = Math.max(0, Math.min(14, G.stageIndex));
+      var n = Math.max(0, Math.min(N_LV - 1, G.stageIndex));
       b.textContent = (clearedCount() > 0 || n > 0)
         ? ('이어서 하기 · ' + (Math.floor(n / 5) + 1) + '-' + ((n % 5) + 1))
         : '무대 오르기';
@@ -3273,8 +3573,9 @@ var SFX = (function () {
 
   function buildSelect() {
     var rows = [document.getElementById('lvs1'), document.getElementById('lvs2'),
-      document.getElementById('lvs3')];
-    for (var s = 0; s < 3; s++) {
+      document.getElementById('lvs3'), document.getElementById('lvs4'),
+      document.getElementById('lvs5')];
+    for (var s = 0; s < 5; s++) {
       var h = '';
       for (var l = 1; l <= 5; l++) {
         var i = s * 5 + l - 1;
@@ -3303,8 +3604,20 @@ var SFX = (function () {
     document.getElementById('lockMsg3').textContent = locked3
       ? 'STAGE 2의 5단계를 모두 클리어하면 해금'
       : '해금됨 · 관객 3명';
+    var blk4 = document.getElementById('selblk4');
+    var locked4 = !stage4Open();
+    blk4.classList.toggle('lock', locked4);
+    document.getElementById('lockMsg4').textContent = locked4
+      ? 'STAGE 3의 5단계를 모두 클리어하면 해금'
+      : '해금됨 · 움직이는 관객 3명';
+    var blk5 = document.getElementById('selblk5');
+    var locked5 = !stage5Open();
+    blk5.classList.toggle('lock', locked5);
+    document.getElementById('lockMsg5').textContent = locked5
+      ? 'STAGE 4의 5단계를 모두 클리어하면 해금'
+      : '해금됨 · 사라졌다 나타나는 관객 3명';
     document.getElementById('selProg').textContent =
-      '클리어 ' + clearedCount() + ' / 15 · ★ ' + starCount() + ' / 45';
+      '클리어 ' + clearedCount() + ' / 25 · ★ ' + starCount() + ' / 75';
   }
 
   function openSelect() {
@@ -3405,7 +3718,7 @@ var SFX = (function () {
     SFX.click();
     resumeFor();
   });
-  ['lvs1', 'lvs2', 'lvs3'].forEach(function (id) {
+  ['lvs1', 'lvs2', 'lvs3', 'lvs4', 'lvs5'].forEach(function (id) {
     var box = document.getElementById(id);
     box.addEventListener('click', function (e) {
       var t = e.target;
@@ -3460,6 +3773,8 @@ var SFX = (function () {
   /* ---------------- update ---------------- */
   function update(dt) {
     G.t += dt;
+    /* moving / blinking fan zones follow the clock */
+    if (G.stage) MODEL.advanceStage(G.stage, G.t, dt);
 
     /* wind */
     if (G.stage && G.stage.windAmp && G.status !== 'fly') {
@@ -3517,6 +3832,7 @@ var SFX = (function () {
     }
 
     if (bg.width) ctx.drawImage(bg, 0, 0, W, H);
+    drawDynStage();
 
     drawLights(G.t);
     drawGoalGlow(G.t);
@@ -3626,6 +3942,7 @@ var SFX = (function () {
   /* debug handle (used by automated checks) */
   window.__pickGame = {
     G: G,
+    model: MODEL,
     setLevel: function (i) {
       hideAll(); loadStage(i); G.status = 'aim'; updateHUD(); return G.stageIndex;
     },
