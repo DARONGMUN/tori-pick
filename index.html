@@ -712,46 +712,50 @@ var MODEL = (function () {
 
     } else if (idx >= 15 && idx < 20) {
       /* ---- stage 4 (15..19) — three fan zones sliding and crossing -------
-         Every fan rides its own slow wave across the free part of the stage.
+         FAN 1 and FAN 3 run on the same clock but half a cycle apart
+         (ph 0.00 vs 0.50), so whenever one slides right the other slides
+         left: the two outer fans are never going the same way, and they
+         pass each other twice a lap.
          The motion is a pure function of the clock (see advanceStage), so a
          stage rebuilt for a check lands on exactly the moment the player
          sees.  c[] is where a fan sits on the free track (0 = just right of
          the figure, 1 = the right margin) and a[] how far it slides from
-         there, both as a fraction of that track.  From 4-2 on the slide is
-         wider than half the gap between two fans, so the hoops really do
-         pass through one another and the left-to-right order turns over —
-         no swap is ever a jump: the fans keep sliding all the time.
+         there, both as a fraction of that track.
+         The ladder grows every round: the outer two start close to the
+         middle with a short slide in 4-1, then step their base out towards
+         the two margins while the slide grows, until 4-5 sweeps 94% of the
+         whole track.  FAN 2 runs on its own clock and its own phase so it
+         weaves between them instead of riding along.
          lift[] is the fixed height of each fan for the round; the three are
          always at different heights, which is what keeps two crossing hoops
          readable (the one behind is drawn dimmer, see drawDynStage).
          No fan leaves the track and nothing moves up or down. */
       var MOV_LAY = {
-        /* 4-1 : one speed, one phase — the row glides as a single group */
-        mov1: { c: [0.250, 0.500, 0.750], lift: [0.020, 0.120, 0.220],
-                mv: [{ a: 0.250, per: 5.4, ph: 0.00 },
-                     { a: 0.250, per: 5.4, ph: 0.00 },
-                     { a: 0.250, per: 5.4, ph: 0.00 }] },
-        /* 4-2 : a wave with its crest in the middle — the centre fan weaves
-           between the outer two, one crossing at a time */
-        mov2: { c: [0.260, 0.500, 0.740], lift: [0.018, 0.128, 0.238],
-                mv: [{ a: 0.250, per: 5.0, ph: 0.00 },
-                     { a: 0.290, per: 5.0, ph: 0.50 },
-                     { a: 0.250, per: 5.0, ph: 0.06 }] },
-        /* 4-3 : two slow drifters and one sprinter that cuts across both */
-        mov3: { c: [0.260, 0.500, 0.740], lift: [0.020, 0.134, 0.248],
-                mv: [{ a: 0.100, per: 6.2, ph: 0.00 },
-                     { a: 0.260, per: 2.8, ph: 0.35 },
-                     { a: 0.100, per: 6.2, ph: 0.05 }] },
-        /* 4-4 : three different clocks — nobody is where they were */
-        mov4: { c: [0.280, 0.500, 0.720], lift: [0.018, 0.140, 0.262],
-                mv: [{ a: 0.170, per: 3.6, ph: 0.00 },
-                     { a: 0.270, per: 2.6, ph: 0.28 },
-                     { a: 0.150, per: 4.4, ph: 0.62 }] },
-        /* 4-5 : all three fast and wide — crossings all the time */
-        mov5: { c: [0.260, 0.500, 0.740], lift: [0.020, 0.148, 0.276],
-                mv: [{ a: 0.260, per: 2.15, ph: 0.00 },
-                     { a: 0.300, per: 1.85, ph: 0.50 },
-                     { a: 0.260, per: 2.35, ph: 0.10 }] }
+        /* 4-1 : a gentle slide, the outer two already pulling apart */
+        mov1: { c: [0.400, 0.500, 0.600], lift: [0.020, 0.120, 0.220],
+                mv: [{ a: 0.260, per: 5.20, ph: 0.00 },
+                     { a: 0.200, per: 5.20, ph: 0.25 },
+                     { a: 0.260, per: 5.20, ph: 0.50 }] },
+        /* 4-2 : a wider slide, FAN 2 weaving on a slower clock */
+        mov2: { c: [0.380, 0.500, 0.620], lift: [0.018, 0.128, 0.238],
+                mv: [{ a: 0.310, per: 4.60, ph: 0.00 },
+                     { a: 0.240, per: 4.90, ph: 0.22 },
+                     { a: 0.310, per: 4.60, ph: 0.50 }] },
+        /* 4-3 : the outer two reach the margins, FAN 2 cuts across faster */
+        mov3: { c: [0.360, 0.500, 0.640], lift: [0.020, 0.134, 0.248],
+                mv: [{ a: 0.340, per: 3.50, ph: 0.00 },
+                     { a: 0.280, per: 2.90, ph: 0.30 },
+                     { a: 0.340, per: 3.50, ph: 0.50 }] },
+        /* 4-4 : a long sweep each, FAN 2 on its own quick clock */
+        mov4: { c: [0.440, 0.500, 0.560], lift: [0.018, 0.140, 0.262],
+                mv: [{ a: 0.420, per: 3.00, ph: 0.00 },
+                     { a: 0.340, per: 2.40, ph: 0.30 },
+                     { a: 0.420, per: 3.00, ph: 0.50 }] },
+        /* 4-5 : all three use the whole stage — crossings all the time */
+        mov5: { c: [0.470, 0.500, 0.530], lift: [0.020, 0.148, 0.276],
+                mv: [{ a: 0.470, per: 2.30, ph: 0.00 },
+                     { a: 0.400, per: 2.00, ph: 0.30 },
+                     { a: 0.470, per: 2.30, ph: 0.50 }] }
       };
 
       /* hoop + monitor are a little smaller than in stage 3 so that three
