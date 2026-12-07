@@ -728,36 +728,50 @@ var MODEL = (function () {
          towards the two margins while the slide grows, until 4-5 sweeps 94%
          of the whole track.  From 4-2 FAN 2 also runs on its own clock and
          its own phase so it weaves between them instead of riding along.
+         The clocks were pulled in so the row never feels slow: 4-1 3.4s,
+         then 3.0 / 2.5 / 2.2 / 1.9s on the outer pair (FAN 2 a touch quicker
+         every round), and the round climbs the whole way.
          lift[] is the fixed height of each fan for the round; the three are
          always at different heights, which is what keeps two crossing hoops
-         readable (the one behind is drawn dimmer, see drawDynStage).
+         readable (the one behind is drawn dimmer, see drawDynStage).  The
+         heights are also the round's picture: 4-1 and 4-2 share one rising
+         ↗ flight of steps (the same stage, only the motion changes), then
+         4-3 turns it into a peak (∧, FAN 2 highest), 4-4 mirrors it into a
+         falling ↘ flight (FAN 1 highest, FAN 3 on the floor) and 4-5 opens
+         it into a V (outer two up, FAN 2 lowest).  Every pair of fans stays
+         at least one hoop height apart, so two hoops never sit on top of
+         each other while the stands cross.
          No fan leaves the track and nothing moves up or down. */
       var MOV_LAY = {
-        /* 4-1 : one speed, one phase — the row glides as a single group */
+        /* 4-1 : one speed, one phase — the row glides as a single group on
+           the rising ↗ steps (FAN 1 lowest, FAN 3 highest) */
         mov1: { c: [0.250, 0.500, 0.750], lift: [0.020, 0.120, 0.220],
-                mv: [{ a: 0.250, per: 5.4, ph: 0.00 },
-                     { a: 0.250, per: 5.4, ph: 0.00 },
-                     { a: 0.250, per: 5.4, ph: 0.00 }] },
-        /* 4-2 : a wider slide, FAN 2 weaving on a slower clock */
-        mov2: { c: [0.380, 0.500, 0.620], lift: [0.018, 0.128, 0.238],
-                mv: [{ a: 0.310, per: 4.60, ph: 0.00 },
-                     { a: 0.240, per: 4.90, ph: 0.22 },
-                     { a: 0.310, per: 4.60, ph: 0.50 }] },
-        /* 4-3 : the outer two reach the margins, FAN 2 cuts across faster */
-        mov3: { c: [0.360, 0.500, 0.640], lift: [0.020, 0.134, 0.248],
-                mv: [{ a: 0.340, per: 3.50, ph: 0.00 },
-                     { a: 0.280, per: 2.90, ph: 0.30 },
-                     { a: 0.340, per: 3.50, ph: 0.50 }] },
-        /* 4-4 : a long sweep each, FAN 2 on its own quick clock */
-        mov4: { c: [0.440, 0.500, 0.560], lift: [0.018, 0.140, 0.262],
-                mv: [{ a: 0.420, per: 3.00, ph: 0.00 },
-                     { a: 0.340, per: 2.40, ph: 0.30 },
-                     { a: 0.420, per: 3.00, ph: 0.50 }] },
-        /* 4-5 : all three use the whole stage — crossings all the time */
-        mov5: { c: [0.470, 0.500, 0.530], lift: [0.020, 0.148, 0.276],
-                mv: [{ a: 0.470, per: 2.30, ph: 0.00 },
-                     { a: 0.400, per: 2.00, ph: 0.30 },
-                     { a: 0.470, per: 2.30, ph: 0.50 }] }
+                mv: [{ a: 0.250, per: 3.40, ph: 0.00 },
+                     { a: 0.250, per: 3.40, ph: 0.00 },
+                     { a: 0.250, per: 3.40, ph: 0.00 }] },
+        /* 4-2 : the same ↗ steps as 4-1, now the outer two cross */
+        mov2: { c: [0.380, 0.500, 0.620], lift: [0.020, 0.120, 0.220],
+                mv: [{ a: 0.310, per: 3.00, ph: 0.00 },
+                     { a: 0.240, per: 3.20, ph: 0.22 },
+                     { a: 0.310, per: 3.00, ph: 0.50 }] },
+        /* 4-3 : a peak (∧) — FAN 2 up on the tall centre step, FAN 1 on the
+           floor, FAN 3 on the middle step */
+        mov3: { c: [0.360, 0.500, 0.640], lift: [0.020, 0.270, 0.138],
+                mv: [{ a: 0.340, per: 2.50, ph: 0.00 },
+                     { a: 0.280, per: 2.10, ph: 0.30 },
+                     { a: 0.340, per: 2.50, ph: 0.50 }] },
+        /* 4-4 : the backward ↘ flight — FAN 1 up high, FAN 2 on the middle
+           step, FAN 3 down on the floor (the mirror of 4-1 / 4-2) */
+        mov4: { c: [0.440, 0.500, 0.560], lift: [0.277, 0.149, 0.020],
+                mv: [{ a: 0.420, per: 2.20, ph: 0.00 },
+                     { a: 0.340, per: 1.85, ph: 0.30 },
+                     { a: 0.420, per: 2.20, ph: 0.50 }] },
+        /* 4-5 : a V — the outer two up, FAN 2 lowest in the middle, and the
+           quickest clocks of the stage (the last picture) */
+        mov5: { c: [0.470, 0.500, 0.530], lift: [0.287, 0.015, 0.174],
+                mv: [{ a: 0.470, per: 1.90, ph: 0.00 },
+                     { a: 0.400, per: 1.65, ph: 0.30 },
+                     { a: 0.470, per: 1.90, ph: 0.50 }] }
       };
 
       /* hoop + monitor are a little smaller than in stage 3 so that three
@@ -811,6 +825,29 @@ var MODEL = (function () {
       st.obstacles.push(decor(ax + W * 0.02, gy - S * 0.012, S * 0.06, S * 0.012, 'cable'));
       st.obstacles.push(decor(W * 0.395, gy - S * 0.014, S * 0.05, S * 0.014, 'pedal'));
       st.obstacles.push(decor(W * 0.962, gy - S * 0.045, S * 0.026, S * 0.045, 'bottle'));
+
+      /* each new picture also gets a bit of stage dressing of its own, so a
+         round reads differently even before a fan starts to move: 4-3 a
+         house amp stack behind the tall middle fan, 4-4 a low deck on the
+         left with a mic stand at the right, 4-5 a lighting truss hanging
+         over the row.  All of it is scenery — nothing here is solid, so a
+         pick is never knocked away by it. */
+      if (idx === 17) {
+        var a3w = Math.min(S * 0.26, trackM * 0.54), a3x = xLo + trackM * 0.50;
+        st.obstacles.push(decor(a3x - a3w / 2, gy - S * 0.190, a3w, S * 0.190, 'amp'));
+        st.obstacles.push(decor(a3x - a3w * 0.32, gy - S * 0.190 - S * 0.105,
+                                a3w * 0.64, S * 0.105, 'amp'));
+      } else if (idx === 18) {
+        st.obstacles.push(decor(xLo, gy - S * 0.140, trackM * 0.56, S * 0.140, 'deck'));
+        var m4x = xLo + trackM * 0.82;
+        st.obstacles.push(decor(m4x - S * 0.007, gy - S * 0.290, S * 0.014, S * 0.290, 'mic'));
+        st.obstacles.push(decor(m4x - S * 0.03, gy - S * 0.290, S * 0.06, S * 0.03, 'michead'));
+      } else if (idx === 19) {
+        var t5w = trackM + W * 0.06, t5x = xLo - W * 0.03;
+        st.obstacles.push(decor(t5x, gy - S * 0.560, t5w, S * 0.028, 'truss'));
+        st.obstacles.push(decor(t5x + t5w * 0.03, gy - S * 0.560 - S * 0.055, S * 0.018, S * 0.055, 'truss'));
+        st.obstacles.push(decor(t5x + t5w * 0.94, gy - S * 0.560 - S * 0.055, S * 0.018, S * 0.055, 'truss'));
+      }
 
     } else if (idx >= 20) {
       /* ---- stage 5 (20..24) — blinking fan zones, one picture per round ---
