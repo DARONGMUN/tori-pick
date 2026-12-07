@@ -526,8 +526,9 @@ var MODEL = (function () {
   }
 
   /* ---------------------------------------------------------------
-     stage table — 3 stages x 5 levels = 15 levels
+     stage table — 5 stages x 5 levels = 25 levels
      stage 1 : one fan      stage 2 : two fans      stage 3 : three fans
+     stage 4 : moving fans  stage 5 : blinking fan zones
      --------------------------------------------------------------- */
   var STAGE_TABLE = [
     { name: '사운드 체크',     sub: '스테이지 모니터 위 팬 존에 피크를!',  picks: 3, wind: 0,     layout: 'check'  },
@@ -1899,8 +1900,8 @@ var SFX = (function () {
     if (!el) return;
     var n = rows ? rows.length : 0;
     el.textContent = n
-      ? ('실시간 공유 순위표 · 15개 무대를 모두 마친 ' + n + '명의 기록')
-      : '15개 무대를 모두 마치면 여기에 이름이 올라가요';
+      ? ('실시간 공유 순위표 · ' + MODEL.STAGE_TABLE.length + '개 무대를 모두 마친 ' + n + '명의 기록')
+      : MODEL.STAGE_TABLE.length + '개 무대를 모두 마치면 여기에 이름이 올라가요';
   }
   function refreshLb() {
     var b = document.getElementById('btnLbRefresh');
