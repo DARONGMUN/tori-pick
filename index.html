@@ -796,22 +796,25 @@ var MODEL = (function () {
         var liftM = S * layM.lift[mj];
         var monTop = gy - liftM - mhM;
         var glM = goal(mvBase, monTop, gwM, ghM, 'FAN ' + (mj + 1));
-        /* the monitor travels with its fan zone, and the riser under it */
-        /* the stand is scenery: a pick must never be knocked away by a stand
-           it only seems to pass in front of (the three stands are at three
-           different depths) */
-        var oMon = decor(mvBase - mwM / 2, monTop, mwM, mhM, 'monitor');
+        /* the monitor travels with its fan zone, and the riser under it.
+           The stand is a real body: the box under the hoop and the pole down
+           to the stage both bounce a pick off with the same rest as an amp or
+           a truss, so a stand in front really blocks the fan zone behind it
+           instead of letting a pick pass through.  Only the stand is solid —
+           the hoop's opening sits above the box and still catches the pick. */
+        var oMon = solid(mvBase - mwM / 2, monTop, mwM, mhM, 'monitor', 0.42);
         oMon.dyn = true;
         oMon.s4 = true;
+        oMon.fx = 'block';
         st.obstacles.push(oMon);
         glM.sups = [oMon];
         glM.mon = oMon;
         if (liftM > 1) {
-          /* a thin stand, not an obstacle: a pick must never be knocked away
-             by a pole it barely touches while the stands cross */
-          var oRis = decor(mvBase - mwM * 0.19, monTop + mhM, mwM * 0.38, liftM, 'riser');
+          /* the pole under the monitor, down to the stage floor */
+          var oRis = solid(mvBase - mwM * 0.19, monTop + mhM, mwM * 0.38, liftM, 'riser', 0.46);
           oRis.dyn = true;
           oRis.s4 = true;
+          oRis.fx = 'block';
           st.obstacles.push(oRis);
           glM.sups.push(oRis);
         }
@@ -1279,7 +1282,7 @@ var MODEL = (function () {
           var sp = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
           if (sp > 30) {
             if (!e.bounce || sp > e.bounce.speed) {
-              e.bounce = { x: p.x - c.nx * p.r, y: p.y - c.ny * p.r, nx: c.nx, ny: c.ny, kind: rc.kind, speed: sp };
+              e.bounce = { x: p.x - c.nx * p.r, y: p.y - c.ny * p.r, nx: c.nx, ny: c.ny, kind: rc.kind, speed: sp, fx: rc.fx || '' };
             }
           }
           /* a bank shot counts a real hit only — a pick resting against an
@@ -1683,7 +1686,7 @@ var SFX = (function () {
     shake: 0,
     recoil: 0,
     release: null,
-    particles: [], confetti: [], floats: [],
+    particles: [], confetti: [], floats: [], rings: [],
     trail: [],
     wind: 0,
     hintOn: false,
@@ -1744,6 +1747,7 @@ var SFX = (function () {
     G.particles = [];
     G.confetti = [];
     G.floats = [];
+    G.rings = [];
     G.recoil = 0;
     G.release = null;
     G.status = 'aim';
@@ -2477,30 +2481,21 @@ var SFX = (function () {
        The layer is the fan's number, not its height: FAN 3 is the back one,
        FAN 2 the middle, and FAN 1 is always in front (drawn last), so even
        when FAN 1 rides higher than FAN 2 it still passes in front of it and
-       may cover it.  Where two stands cross in screen space the stand that
-       is behind is drawn see-through at the pole, so a crossing reads as one
-       stand passing behind the other while both hoops stay at full
-       brightness (a dimmed hoop would look like a stage-5 blink). */
+       may cover it.  Every stand is drawn opaque: where two stands cross in
+       screen space the one in front simply hides the one behind, and no
+       stand is ever faded so the stage can never show through it. */
     var movers = [];
     for (i = 0; i < st.goals.length; i++) if (st.goals[i].mv) movers.push(st.goals[i]);
     if (movers.length) {
       movers.sort(function (a, b) { return (b.slot | 0) - (a.slot | 0); });
       for (i = 0; i < movers.length; i++) {
         var gm = movers[i];
-        var ovl = 1;
-        for (j = i + 1; j < movers.length; j++) {
-          var gn = movers[j];
-          var gmB = gm.mon || gm, gnB = gn.mon || gn;
-          if (gmB.x - gmB.w * 0.06 < gnB.x + gnB.w && gmB.x + gmB.w * 1.06 > gnB.x) { ovl = 0.45; break; }
-        }
-        gm.ov = ovl;
+        /* every stand is drawn fully opaque: no part of a stand is ever
+           faded out, so the stage never shows through a pole or a box */
         if (gm.sups) {
           for (j = 0; j < gm.sups.length; j++) {
             if (gm.sups[j].kind !== 'riser') continue;
-            ctx.save();
-            ctx.globalAlpha = ovl;
             drawProp(ctx, gm.sups[j], env);
-            ctx.restore();
           }
         }
         drawGoalBase(ctx, gm, env);
@@ -2976,6 +2971,17 @@ var SFX = (function () {
       });
     }
   }
+
+  /* a pick that hits a stand in front of a fan zone: a small ring and a few
+     sparks at the touch point, plus a short BLOCKED word that fades out in
+     half a second.  Quiet on purpose — it explains a bounce, it does not
+     shout over the stage. */
+  function standBlock(x, y) {
+    var S2 = G.env.S;
+    G.rings.push({ x: x, y: y, age: 0, life: 0.40, r1: S2 * 0.060, col: '150,220,255' });
+    spark(x, y, 5, '196,170,255', S2 * 0.26);
+    G.floats.push({ x: x, y: y - S2 * 0.030, big: 'BLOCKED', small: '', age: 0, life: 0.50, tone: 'block' });
+  }
   function confettiBurst(gl) {
     var S2 = G.env.S;
     gl = gl || G.stage.goals[0];
@@ -3050,6 +3056,33 @@ var SFX = (function () {
       if (G.floats[i].age >= G.floats[i].life) G.floats.splice(i, 1);
     }
   }
+
+  function updateRings(dt) {
+    for (var i = G.rings.length - 1; i >= 0; i--) {
+      G.rings[i].age += dt;
+      if (G.rings[i].age >= G.rings[i].life) G.rings.splice(i, 1);
+    }
+  }
+
+  /* the short contact ring of a blocked pick */
+  function drawRings() {
+    if (!G.rings.length) return;
+    var S2 = G.env.S;
+    ctx.save();
+    for (var i = 0; i < G.rings.length; i++) {
+      var r = G.rings[i];
+      var p = r.age / r.life;
+      if (p >= 1) continue;
+      var rad = S2 * 0.010 + (r.r1 - S2 * 0.010) * p;
+      ctx.globalAlpha = (1 - p) * 0.85;
+      ctx.strokeStyle = 'rgba(' + r.col + ',0.95)';
+      ctx.lineWidth = Math.max(1.2, S2 * 0.005 * (1 - p * 0.6));
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, rad, 0, TAU);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
   function drawFloats() {
     var F = '-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif';
     for (var i = 0; i < G.floats.length; i++) {
@@ -3064,6 +3097,19 @@ var SFX = (function () {
       ctx.scale(pop, pop);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
+      if (f.tone === 'block') {
+        /* the short word over a stand a pick just bounced off */
+        ctx.font = '900 ' + Math.round(Sf(0.028)) + 'px ' + F;
+        ctx.lineWidth = Math.max(2, Sf(0.006));
+        ctx.strokeStyle = 'rgba(16,6,30,.88)';
+        ctx.strokeText(f.big, 0, 0);
+        ctx.fillStyle = 'rgba(198,222,255,.96)';
+        ctx.shadowColor = 'rgba(150,120,255,.85)';
+        ctx.shadowBlur = Sf(0.032);
+        ctx.fillText(f.big, 0, 0);
+        ctx.restore();
+        continue;
+      }
       ctx.font = '900 ' + Math.round(Sf(0.05)) + 'px ' + F;
       ctx.lineWidth = Math.max(3, Sf(0.011));
       ctx.strokeStyle = 'rgba(46,6,24,.90)';
@@ -4004,6 +4050,7 @@ var SFX = (function () {
           spark(ev.bounce.x, ev.bounce.y, Math.min(12, 3 + sp / 90), '255,230,200', sp * 0.45);
           G.shake = Math.min(Sf(0.012), G.shake + sp / G.env.vmax * Sf(0.010));
         }
+        if (ev.bounce.fx === 'block' && sp > 60) standBlock(ev.bounce.x, ev.bounce.y);
       }
       if (ev.goal) onGoalHit(ev.goalIndex);
       else if (ev.dead) onMiss();
@@ -4026,6 +4073,7 @@ var SFX = (function () {
     }
     updateParticles(dt);
     updateFloats(dt);
+    updateRings(dt);
   }
 
   /* ---------------- render ---------------- */
@@ -4091,6 +4139,7 @@ var SFX = (function () {
     }
 
     drawParticles();
+    drawRings();
     drawFloats();
 
     /* top/bottom soft gradient for UI legibility */
